@@ -9,7 +9,7 @@
     <meta property="og:type" content="website">
     <title>{% block title %}DevCursos{% endblock %}</title>
 
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%230f172a%22/><text x=%2250%25%22 y=%2264%25%22 font-family=%22monospace%22 font-size=%2246%22 font-weight=%22700%22 fill=%22%232dd4bf%22 text-anchor=%22middle%22></></text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%231e293b'/%3E%3Cstop offset='100%25' stop-color='%23090d16'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='12' y='12' width='232' height='232' rx='44' fill='url(%23g)' stroke='%23334155' stroke-width='2'/%3E%3Ccircle cx='48' cy='46' r='5' fill='%23475569'/%3E%3Ccircle cx='66' cy='46' r='5' fill='%230f766e'/%3E%3Cline x1='86' y1='46' x2='208' y2='46' stroke='%231e293b' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M104 92 L58 128 L104 164' fill='none' stroke='%23f8fafc' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='144' y1='84' x2='114' y2='172' stroke='%232dd4bf' stroke-width='16' stroke-linecap='round'/%3E%3Cpath d='M158 92 L204 128 L158 164' fill='none' stroke='%23f8fafc' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='58' y1='202' x2='152' y2='202' stroke='%230f766e' stroke-width='8' stroke-linecap='round'/%3E%3Crect x='166' y='196' width='32' height='12' rx='3' fill='%232dd4bf'/%3E%3C/svg%3E">
 
     <!-- Bootstrap 5 CSS CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -75,15 +75,15 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 32px;
-            height: 32px;
-            border-radius: 6px;
-            background-color: var(--dc-accent);
-            color: #ffffff;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.78rem;
-            font-weight: 700;
-            letter-spacing: -0.04em;
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+        }
+
+        .dc-brand-mark svg {
+            width: 100%;
+            height: 100%;
+            display: block;
         }
 
         .dc-nav-link {
@@ -250,7 +250,25 @@
     <nav class="navbar navbar-expand-lg navbar-dark dc-navbar sticky-top">
         <div class="container-fluid px-3 px-lg-5">
             <a class="navbar-brand fw-bold d-flex align-items-center gap-2 m-0" href="{% url 'inicio' %}">
-                <span class="dc-brand-mark" aria-hidden="true"></></span>
+                <span class="dc-brand-mark" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Logo DevCursos">
+                        <defs>
+                            <linearGradient id="dc-frame" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#1e293b"/>
+                                <stop offset="100%" stop-color="#090d16"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="12" y="12" width="232" height="232" rx="44" fill="url(#dc-frame)" stroke="#334155" stroke-width="2"/>
+                        <circle cx="48" cy="46" r="5" fill="#475569"/>
+                        <circle cx="66" cy="46" r="5" fill="#0f766e"/>
+                        <line x1="86" y1="46" x2="208" y2="46" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M104 92 L58 128 L104 164" fill="none" stroke="#f8fafc" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="144" y1="84" x2="114" y2="172" stroke="#2dd4bf" stroke-width="16" stroke-linecap="round"/>
+                        <path d="M158 92 L204 128 L158 164" fill="none" stroke="#f8fafc" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="58" y1="202" x2="152" y2="202" stroke="#0f766e" stroke-width="8" stroke-linecap="round"/>
+                        <rect x="166" y="196" width="32" height="12" rx="3" fill="#2dd4bf"/>
+                    </svg>
+                </span>
                 <span>Dev<span class="fw-normal text-white-50">Cursos</span></span>
             </a>
 
