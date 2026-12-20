@@ -2,78 +2,308 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DevCursos</title>
-    
-    <!-- 🌐 Favicon personalizado para la pestaña -->
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💻</text></svg>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="DevCursos: plataforma de formación tecnológica gratuita con gestión de horarios, control de cupos y aula virtual.">
+    <meta property="og:title" content="DevCursos — Formación Tecnológica">
+    <meta property="og:description" content="Cursos gratuitos con horarios estructurados, control de cupos y aula virtual.">
+    <meta property="og:type" content="website">
+    <title>{% block title %}DevCursos{% endblock %}</title>
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%230f172a%22/><text x=%2250%25%22 y=%2264%25%22 font-family=%22monospace%22 font-size=%2246%22 font-weight=%22700%22 fill=%22%232dd4bf%22 text-anchor=%22middle%22></></text></svg>">
 
     <!-- Bootstrap 5 CSS CDN -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    
-    <!-- 🎨 Estilos personalizados: Paleta "Frescura Académica" -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <style>
         :root {
-            --bs-primary: #0EA5E9; /* Turquesa moderno */
-            --bs-primary-rgb: 14, 165, 233;
+            --dc-ink: #0f172a;
+            --dc-ink-soft: #334155;
+            --dc-muted: #64748b;
+            --dc-surface: #ffffff;
+            --dc-canvas: #f4f5f7;
+            --dc-border: #e2e8f0;
+            --dc-accent: #0f766e;
+            --dc-accent-hover: #115e59;
+            --dc-accent-soft: #f0fdfa;
         }
+
+        html {
+            overflow-x: clip;
+        }
+
         body {
-            background-color: #F8FAFC !important;
-            color: #334155;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--dc-canvas);
+            color: var(--dc-ink-soft);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            overflow-x: clip;
+            -webkit-font-smoothing: antialiased;
         }
-        .navbar-custom {
-            background-color: #1E293B !important;
+
+        main {
+            flex: 1 0 auto;
         }
-        .hero-section {
-            background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%);
-            color: white;
-            border-radius: 1rem;
+
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 2px solid var(--dc-accent);
+            outline-offset: 2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        /* Navegación editorial */
+        .dc-navbar {
+            background-color: var(--dc-ink);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
+        }
+
+        .dc-brand-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background-color: var(--dc-accent);
+            color: #ffffff;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: -0.04em;
+        }
+
+        .dc-nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.45rem 0.75rem;
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+
+        .dc-nav-link:hover,
+        .dc-nav-link:focus-visible {
+            color: #ffffff;
+        }
+
+        /* Botones principales */
+        .btn-dc-primary {
+            background-color: var(--dc-accent);
+            border: 1px solid var(--dc-accent);
+            color: #ffffff;
+            font-weight: 600;
+            border-radius: 6px;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-dc-primary:hover,
+        .btn-dc-primary:focus-visible {
+            background-color: var(--dc-accent-hover);
+            border-color: var(--dc-accent-hover);
+            color: #ffffff;
+        }
+
+        .btn-dc-outline {
+            background-color: transparent;
+            border: 1px solid var(--dc-border);
+            color: var(--dc-ink);
+            font-weight: 600;
+            border-radius: 6px;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-dc-outline:hover,
+        .btn-dc-outline:focus-visible {
+            background-color: #f8fafc;
+            border-color: #94a3b8;
+            color: var(--dc-ink);
+        }
+
+        /* Superficies y rejillas */
+        .dc-hero-band {
+            background-color: var(--dc-ink);
+            color: #ffffff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .dc-kicker {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #2dd4bf;
+        }
+
+        .dc-kicker-dark {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--dc-accent);
+        }
+
+        .dc-course-card {
+            background-color: var(--dc-surface);
+            border: 1px solid var(--dc-border);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: border-color 0.18s ease, transform 0.18s ease;
+        }
+
+        .dc-course-card:hover {
+            border-color: #94a3b8;
+            transform: translateY(-2px);
+        }
+
+        .dc-course-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+            background-color: #e2e8f0;
+        }
+
+        .dc-panel {
+            background-color: var(--dc-surface);
+            border: 1px solid var(--dc-border);
+            border-radius: 8px;
+        }
+
+        /* Pantallas de autenticación (full-bleed split) */
+        .dc-auth-shell {
+            min-height: calc(100vh - 64px);
+            min-height: calc(100dvh - 64px);
+        }
+
+        .dc-auth-media {
+            background-size: cover;
+            background-position: center;
+            min-height: 280px;
+        }
+
+        .dc-form-control,
+        .dc-auth-form input[type="text"],
+        .dc-auth-form input[type="email"],
+        .dc-auth-form input[type="password"] {
+            display: block;
+            width: 100%;
+            padding: 0.65rem 0.85rem;
+            font-size: 0.95rem;
+            line-height: 1.45;
+            color: var(--dc-ink);
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .dc-form-control:focus,
+        .dc-auth-form input[type="text"]:focus,
+        .dc-auth-form input[type="email"]:focus,
+        .dc-auth-form input[type="password"]:focus {
+            background-color: #ffffff;
+            border-color: var(--dc-accent);
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+            outline: 0;
+        }
+
+        .dc-req-list {
+            background-color: #f8fafc;
+            border: 1px solid var(--dc-border);
+            border-radius: 6px;
+            padding: 0.75rem 0.9rem;
+            font-size: 0.8rem;
+            color: var(--dc-muted);
+        }
+
+        .dc-req-list ul {
+            margin: 0.35rem 0 0;
+            padding-left: 1.15rem;
+        }
+
+        .dc-footer {
+            background-color: var(--dc-surface);
+            border-top: 1px solid var(--dc-border);
+            color: var(--dc-muted);
+            font-size: 0.85rem;
         }
     </style>
+    {% block extra_css %}{% endblock %}
 </head>
-<body class="bg-light">
-
-    <!-- Navbar Limpia y Dinámica -->
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top shadow-sm">
-        <div class="container">
-            <!-- 🚀 Nombre y Logo de la Marca -->
-            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{% url 'inicio' %}">
-                <span class="bg-primary text-white p-1 rounded-2 small font-monospace">&lt;/&gt;</span> 
-                <span>Dev<span class="text-info fw-light">Cursos</span></span>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark dc-navbar sticky-top">
+        <div class="container-fluid px-3 px-lg-5">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2 m-0" href="{% url 'inicio' %}">
+                <span class="dc-brand-mark" aria-hidden="true"></></span>
+                <span>Dev<span class="fw-normal text-white-50">Cursos</span></span>
             </a>
-            
-            <!-- Botón hamburguesa para móviles -->
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir menú de navegación">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-                <ul class="navbar-nav align-items-center">
+            <div class="collapse navbar-collapse justify-content-end mt-3 mt-lg-0" id="navbarNav">
+                <ul class="navbar-nav align-items-lg-center gap-lg-2">
                     {% if user.is_authenticated %}
-                        <li class="nav-item me-3 mb-2 mb-lg-0">
-                            <span class="text-white">Hola, <strong class="text-info">{{ user.username }}</strong></span>
+                        <li class="nav-item">
+                            <a class="dc-nav-link d-inline-block" href="#mis-cursos">Mis cursos</a>
                         </li>
                         <li class="nav-item">
+                            <a class="dc-nav-link d-inline-block" href="#catalogo">Catálogo</a>
+                        </li>
+                        <li class="nav-item border-start border-secondary border-opacity-25 ps-lg-3 ms-lg-2 my-2 my-lg-0">
+                            <span class="small text-white-50">Sesión: <strong class="text-white">{{ user.username }}</strong></span>
+                        </li>
+                        <li class="nav-item ms-lg-2">
                             <form action="{% url 'logout' %}" method="POST" class="d-inline">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-outline-light btn-sm">Cerrar Sesión</button>
+                                <button type="submit" class="btn btn-outline-light btn-sm px-3">Cerrar sesión</button>
                             </form>
                         </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="dc-nav-link d-inline-block" href="{% url 'inicio' %}#oferta-academica">Oferta académica</a>
+                        </li>
+                        <li class="nav-item my-2 my-lg-0">
+                            <a class="dc-nav-link d-inline-block" href="{% url 'login' %}">Iniciar sesión</a>
+                        </li>
+                        <li class="nav-item ms-lg-1">
+                            <a class="btn btn-dc-primary btn-sm px-3 py-2" href="{% url 'registro' %}">Crear cuenta</a>
+                        </li>
                     {% endif %}
-                    <!-- Si no está autenticado, dejamos la barra limpia solo con el logo de DevCursos -->
                 </ul>
             </div>
         </div>
     </nav>
 
-    <!-- Contenido Dinámico de cada vista -->
-    <main class="container my-4">
-        {% block content %}
-        {% endblock %}
+    <main>
+        {% block content %}{% endblock %}
     </main>
 
-    <!-- Bootstrap 5 JS Bundle CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <footer class="dc-footer py-4">
+        <div class="container-fluid px-3 px-lg-5 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+            <span><strong class="text-dark">DevCursos</strong> · Plataforma de formación tecnológica</span>
+            <span>Acceso gratuito con gestión de horarios y aula virtual</span>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>
