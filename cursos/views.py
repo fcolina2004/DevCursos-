@@ -97,15 +97,18 @@ def inicio(request):
             )
             curso = horario_elegido.curso
 
-            if horario_elegido.id in mis_horarios_ids:
-                request.session["mensaje_error"] = (
-                    f"Ya estás inscrito en este bloque horario "
-                    f"({horario_elegido.get_dia_display()} {horario_elegido.hora_inicio:%H:%M} - {horario_elegido.hora_fin:%H:%M})."
-                )
-                return redirect("inicio")
-
             try:
                 with transaction.atomic():
+                    if Inscripcion.objects.filter(
+                        estudiante=estudiante,
+                        horario_elegido=horario_elegido,
+                    ).exists():
+                        request.session["mensaje_error"] = (
+                            f"Ya estás inscrito en este bloque horario "
+                            f"({horario_elegido.get_dia_display()} {horario_elegido.hora_inicio:%H:%M} - {horario_elegido.hora_fin:%H:%M})."
+                        )
+                        return redirect("inicio")
+
                     actualizados = Curso.objects.filter(
                         pk=curso.pk,
                         cupos_disponibles__gt=0,
