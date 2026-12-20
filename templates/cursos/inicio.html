@@ -21,19 +21,19 @@
 {% endif %}
 
 {% if not user.is_authenticated %}
-    <!-- HERO DE ANCHO COMPLETO (sin caja flotante ni degradado genérico) -->
+    <!-- HERO DE ANCHO COMPLETO -->
     <section class="dc-hero-band">
-        <div class="container-fluid px-3 px-lg-5 py-5">
+        <div class="container-fluid px-3 px-lg-5 py-4 py-lg-5">
             <div class="row align-items-center g-4 g-lg-5 py-lg-3">
                 <div class="col-lg-6">
                     <span class="dc-kicker mb-2">Formación práctica gratuita</span>
-                    <h1 class="display-5 fw-bold lh-sm mb-3">Aprende desarrollo de software con horarios reales y aula virtual.</h1>
-                    <p class="lead text-white-50 mb-4 fs-6">
+                    <h1 class="fs-2 fs-md-1 fw-bold lh-sm mb-3">Aprende desarrollo de software con horarios reales y aula virtual.</h1>
+                    <p class="text-white-50 mb-4 fs-6">
                         Organiza tu carga académica sin cruces de horario, reserva cupo en cursos técnicos y accede a clases en vivo, guías y material grabado desde un solo lugar.
                     </p>
-                    <div class="d-flex flex-wrap gap-3">
-                        <a href="{% url 'registro' %}" class="btn btn-dc-primary px-4 py-2">Crear cuenta gratis</a>
-                        <a href="{% url 'login' %}" class="btn btn-outline-light px-4 py-2">Iniciar sesión</a>
+                    <div class="d-flex flex-column flex-sm-row gap-2 gap-sm-3">
+                        <a href="{% url 'registro' %}" class="btn btn-dc-primary px-4 py-2 d-inline-flex align-items-center justify-content-center">Crear cuenta gratis</a>
+                        <a href="{% url 'login' %}" class="btn btn-outline-light px-4 py-2 d-inline-flex align-items-center justify-content-center">Iniciar sesión</a>
                     </div>
                 </div>
                 <div class="col-lg-6">
@@ -50,11 +50,11 @@
         </div>
     </section>
 
-    <!-- FRANJA DE PROPUESTA DE VALOR (diseño editorial con líneas, sin 3 tarjetas con emojis) -->
+    <!-- FRANJA DE PROPUESTA DE VALOR -->
     <section class="bg-white border-bottom">
         <div class="container-fluid px-3 px-lg-5 py-4 py-lg-5">
             <div class="row g-4">
-                <div class="col-md-4 border-md-end">
+                <div class="col-md-4">
                     <span class="dc-kicker-dark mb-1">01 · Ruta técnica</span>
                     <h2 class="h5 fw-bold text-dark mb-2">Contenido estructurado</h2>
                     <p class="small text-secondary mb-0">Cursos enfocados en backend, bases de datos, lógica algorítmica y desarrollo web con enfoque práctico.</p>
@@ -74,7 +74,7 @@
     </section>
 
     <!-- CATÁLOGO DE ANCHO COMPLETO -->
-    <section id="oferta-academica" class="container-fluid px-3 px-lg-5 py-5">
+    <section id="oferta-academica" class="container-fluid px-3 px-lg-5 py-4 py-lg-5">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-4 pb-2 border-bottom">
             <div>
                 <span class="dc-kicker-dark">Oferta académica</span>
@@ -83,9 +83,9 @@
             <p class="small text-secondary mb-0">Explora las materias y crea una cuenta para inscribirte.</p>
         </div>
 
-        <div class="row g-4">
+        <div class="row g-3 g-md-4">
             {% for curso in cursos %}
-                <div class="col-sm-6 col-xl-4">
+                <div class="col-12 col-sm-6 col-xl-4">
                     <article class="dc-course-card h-100 d-flex flex-column">
                         {% if "Tendencias" in curso.nombre %}
                             <img src="https://images.unsplash.com/photo-1547658719-da2b51169166?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
@@ -103,7 +103,7 @@
                             <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
                         {% endif %}
 
-                        <div class="p-4 d-flex flex-column flex-grow-1">
+                        <div class="p-3 p-sm-4 d-flex flex-column flex-grow-1">
                             <h3 class="h5 fw-bold text-dark mb-2">{{ curso.nombre }}</h3>
                             <p class="small text-secondary mb-3 flex-grow-1">
                                 {% if "Tendencias" in curso.nombre %}
@@ -122,7 +122,7 @@
                                     {{ curso.descripcion }}
                                 {% endif %}
                             </p>
-                            <a href="{% url 'registro' %}" class="btn btn-dc-outline btn-sm align-self-start">Ver horarios al registrarte</a>
+                            <a href="{% url 'registro' %}" class="btn btn-dc-outline btn-sm w-100 w-sm-auto align-self-sm-start px-3 d-inline-flex align-items-center justify-content-center">Ver horarios al registrarte</a>
                         </div>
                     </article>
                 </div>
@@ -149,17 +149,17 @@
     <div class="container-fluid px-3 px-lg-5 py-4 py-lg-5">
         <!-- MIS CURSOS INSCRITOS -->
         <section id="mis-cursos" class="mb-5">
-            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
                 <h2 class="h4 fw-bold text-dark mb-0">Mis cursos inscritos</h2>
                 <span class="badge text-bg-dark fw-medium px-3 py-2">Materias activas</span>
             </div>
 
-            <div class="row g-4">
+            <div class="row g-3 g-md-4">
                 {% if mis_inscripciones_ids %}
                     {% for curso in cursos %}
                         {% if curso.id in mis_inscripciones_ids %}
-                            <div class="col-md-6 col-xl-4">
-                                <article class="dc-panel p-4 h-100 d-flex flex-column">
+                            <div class="col-12 col-md-6 col-xl-4">
+                                <article class="dc-panel p-3 p-sm-4 h-100 d-flex flex-column">
                                     <div class="mb-3">
                                         <h3 class="h5 fw-bold text-dark mb-1">{{ curso.nombre }}</h3>
                                         <span class="small text-secondary">Profesor: {{ curso.profesor.nombre }}</span>
@@ -168,10 +168,10 @@
                                     <div class="mb-3 flex-grow-1">
                                         {% for ins in curso.inscripciones.all %}
                                             {% if ins.estudiante.user == request.user %}
-                                                <div class="p-2 px-3 bg-light rounded-2 border mb-2 d-flex justify-content-between align-items-center gap-2">
+                                                <div class="p-2 px-3 bg-light rounded-2 border mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
                                                     <div>
                                                         <div class="small fw-semibold text-dark">{{ ins.horario_elegido.get_dia_display }}</div>
-                                                        <div class="text-secondary" style="font-size: 0.78rem;">
+                                                        <div class="text-secondary" style="font-size: 0.8rem;">
                                                             {{ ins.horario_elegido.hora_inicio|time:"H:i" }} – {{ ins.horario_elegido.hora_fin|time:"H:i" }}
                                                         </div>
                                                     </div>
@@ -179,7 +179,7 @@
                                                         {% csrf_token %}
                                                         <input type="hidden" name="accion" value="cancelar">
                                                         <input type="hidden" name="inscripcion_id" value="{{ ins.id }}">
-                                                        <button type="submit" class="btn btn-outline-danger btn-sm py-1 px-2" style="font-size: 0.75rem;">
+                                                        <button type="submit" class="btn btn-outline-danger btn-sm px-3" style="min-height: 36px; font-size: 0.78rem;">
                                                             Cancelar
                                                         </button>
                                                     </form>
@@ -196,13 +196,13 @@
 
                             <!-- Modal del Aula Virtual -->
                             <div class="modal fade" id="aulaModal{{ curso.id }}" tabindex="-1" aria-labelledby="aulaModalLabel{{ curso.id }}" aria-hidden="true">
-                                <div class="modal-dialog modal-lg modal-dialog-centered">
+                                <div class="modal-dialog modal-lg modal-dialog-centered modal-fullscreen-sm-down">
                                     <div class="modal-content border-0 shadow rounded-3 overflow-hidden">
                                         <div class="modal-header text-white" style="background-color: var(--dc-ink);">
-                                            <h5 class="modal-title fw-bold" id="aulaModalLabel{{ curso.id }}">Aula virtual · {{ curso.nombre }}</h5>
+                                            <h5 class="modal-title fw-bold fs-6 fs-sm-5 text-break" id="aulaModalLabel{{ curso.id }}">Aula virtual · {{ curso.nombre }}</h5>
                                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                                         </div>
-                                        <div class="modal-body p-4">
+                                        <div class="modal-body p-3 p-sm-4">
                                             <p class="small text-secondary mb-2"><strong class="text-dark">Descripción:</strong> {{ curso.descripcion }}</p>
                                             {% if curso.proposito %}
                                                 <p class="small text-secondary mb-3"><strong class="text-dark">Propósito:</strong> {{ curso.proposito }}</p>
@@ -215,9 +215,9 @@
                                                     <p class="small text-secondary mb-0">Conéctate a la sala oficial de Google Meet.</p>
                                                 </div>
                                                 {% if curso.link_meet %}
-                                                    <a href="{{ curso.link_meet }}" target="_blank" rel="noopener noreferrer" class="btn btn-dc-primary btn-sm px-3">Unirse a Meet</a>
+                                                    <a href="{{ curso.link_meet }}" target="_blank" rel="noopener noreferrer" class="btn btn-dc-primary btn-sm px-3 d-inline-flex align-items-center justify-content-center">Unirse a Meet</a>
                                                 {% else %}
-                                                    <span class="badge text-bg-secondary">Sala aún no asignada</span>
+                                                    <span class="badge text-bg-secondary align-self-start align-self-sm-center">Sala aún no asignada</span>
                                                 {% endif %}
                                             </div>
 
@@ -228,7 +228,7 @@
                                                         <div class="fw-semibold small text-dark">Documentación y enlace de referencia</div>
                                                         <div class="small text-secondary">Guía oficial o material complementario de la unidad.</div>
                                                     </div>
-                                                    <a href="{{ curso.contenido_bibliografico }}" target="_blank" rel="noopener noreferrer" class="btn btn-dc-outline btn-sm px-3">Abrir recurso</a>
+                                                    <a href="{{ curso.contenido_bibliografico }}" target="_blank" rel="noopener noreferrer" class="btn btn-dc-outline btn-sm px-3 d-inline-flex align-items-center justify-content-center">Abrir recurso</a>
                                                 </div>
                                             {% else %}
                                                 <p class="small text-secondary fst-italic mb-4">No hay contenido bibliográfico cargado todavía.</p>
@@ -236,7 +236,7 @@
 
                                             <h6 class="fw-bold text-dark mb-2">Clases grabadas</h6>
                                             {% if curso.video_youtube %}
-                                                <div class="ratio ratio-16x9 rounded-2 overflow-hidden border bg-dark">
+                                                <div class="ratio ratio-16x9 rounded-2 overflow-hidden border bg-dark dc-video-frame">
                                                     {{ curso.video_youtube|safe }}
                                                 </div>
                                             {% else %}
@@ -244,7 +244,7 @@
                                             {% endif %}
                                         </div>
                                         <div class="modal-footer bg-light">
-                                            <button type="button" class="btn btn-dc-outline btn-sm px-3" data-bs-dismiss="modal">Cerrar aula</button>
+                                            <button type="button" class="btn btn-dc-outline btn-sm px-3 w-100 w-sm-auto" data-bs-dismiss="modal">Cerrar aula</button>
                                         </div>
                                     </div>
                                 </div>
@@ -271,9 +271,9 @@
                 <p class="small text-secondary mb-0">Selecciona el bloque horario de tu preferencia e inscríbete.</p>
             </div>
 
-            <div class="row g-4">
+            <div class="row g-3 g-md-4">
                 {% for curso in cursos %}
-                    <div class="col-sm-6 col-xl-4">
+                    <div class="col-12 col-sm-6 col-xl-4">
                         <article class="dc-course-card h-100 d-flex flex-column">
                             {% if curso.imagen %}
                                 <img src="{{ curso.imagen }}" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
@@ -281,7 +281,7 @@
                                 <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
                             {% endif %}
 
-                            <div class="p-4 d-flex flex-column flex-grow-1">
+                            <div class="p-3 p-sm-4 d-flex flex-column flex-grow-1">
                                 <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                                     <h3 class="h5 fw-bold text-dark mb-0">{{ curso.nombre }}</h3>
                                     {% if curso.cupos_disponibles > 0 %}
@@ -312,7 +312,7 @@
                                         {% if curso.cupos_disponibles > 0 %}
                                             <div class="mb-3">
                                                 <label for="horario_{{ curso.id }}" class="form-label small fw-semibold text-dark">Bloque horario</label>
-                                                <select name="horario_id" id="horario_{{ curso.id }}" class="form-select form-select-sm" required>
+                                                <select name="horario_id" id="horario_{{ curso.id }}" class="form-select" style="min-height: 44px;" required>
                                                     <option value="" selected disabled>Selecciona un bloque</option>
                                                     {% for h in curso.horarios.all %}
                                                         <option value="{{ h.id }}">{{ h.get_dia_display }} ({{ h.hora_inicio|time:"H:i" }} – {{ h.hora_fin|time:"H:i" }})</option>
