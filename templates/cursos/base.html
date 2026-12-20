@@ -25,10 +25,12 @@
             --dc-accent: #0f766e;
             --dc-accent-hover: #115e59;
             --dc-accent-soft: #f0fdfa;
+            --dc-nav-offset: 76px;
         }
 
         html {
             overflow-x: clip;
+            scroll-behavior: smooth;
         }
 
         body {
@@ -47,6 +49,10 @@
             flex: 1 0 auto;
         }
 
+        section[id] {
+            scroll-margin-top: var(--dc-nav-offset);
+        }
+
         a:focus-visible,
         button:focus-visible,
         input:focus-visible,
@@ -56,6 +62,9 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
                 transition-duration: 0.01ms !important;
@@ -67,16 +76,16 @@
         .dc-navbar {
             background-color: var(--dc-ink);
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            padding-top: 0.75rem;
-            padding-bottom: 0.75rem;
+            padding-top: 0.7rem;
+            padding-bottom: 0.7rem;
         }
 
         .dc-brand-mark {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 36px;
-            height: 36px;
+            width: 34px;
+            height: 34px;
             flex-shrink: 0;
         }
 
@@ -87,10 +96,13 @@
         }
 
         .dc-nav-link {
-            color: rgba(255, 255, 255, 0.8);
-            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.92rem;
             font-weight: 500;
-            padding: 0.45rem 0.75rem;
+            padding: 0.55rem 0.75rem;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
             text-decoration: none;
             transition: color 0.15s ease;
         }
@@ -107,6 +119,7 @@
             color: #ffffff;
             font-weight: 600;
             border-radius: 6px;
+            min-height: 42px;
             transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
@@ -123,6 +136,7 @@
             color: var(--dc-ink);
             font-weight: 600;
             border-radius: 6px;
+            min-height: 42px;
             transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
@@ -166,23 +180,45 @@
             transition: border-color 0.18s ease, transform 0.18s ease;
         }
 
-        .dc-course-card:hover {
-            border-color: #94a3b8;
-            transform: translateY(-2px);
+        @media (hover: hover) and (pointer: fine) {
+            .dc-course-card:hover {
+                border-color: #94a3b8;
+                transform: translateY(-2px);
+            }
         }
 
         .dc-course-img {
             width: 100%;
-            height: 200px;
+            height: 176px;
             object-fit: cover;
             display: block;
             background-color: #e2e8f0;
+        }
+
+        @media (min-width: 768px) {
+            .dc-course-img {
+                height: 200px;
+            }
         }
 
         .dc-panel {
             background-color: var(--dc-surface);
             border: 1px solid var(--dc-border);
             border-radius: 8px;
+        }
+
+        /* Prevención de desborde en iframes de aula virtual en móvil */
+        .dc-video-frame iframe,
+        .dc-video-frame video {
+            width: 100% !important;
+            height: 100% !important;
+            max-width: 100% !important;
+            border: 0;
+            display: block;
+        }
+
+        .modal {
+            overflow-x: clip;
         }
 
         /* Pantallas de autenticación (full-bleed split) */
@@ -203,14 +239,24 @@
         .dc-auth-form input[type="password"] {
             display: block;
             width: 100%;
-            padding: 0.65rem 0.85rem;
-            font-size: 0.95rem;
+            padding: 0.7rem 0.85rem;
+            min-height: 44px;
+            font-size: 1rem;
             line-height: 1.45;
             color: var(--dc-ink);
             background-color: #f8fafc;
             border: 1px solid #cbd5e1;
             border-radius: 6px;
             transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        @media (min-width: 992px) {
+            .dc-form-control,
+            .dc-auth-form input[type="text"],
+            .dc-auth-form input[type="email"],
+            .dc-auth-form input[type="password"] {
+                font-size: 0.95rem;
+            }
         }
 
         .dc-form-control:focus,
@@ -228,7 +274,7 @@
             border: 1px solid var(--dc-border);
             border-radius: 6px;
             padding: 0.75rem 0.9rem;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             color: var(--dc-muted);
         }
 
@@ -242,6 +288,7 @@
             border-top: 1px solid var(--dc-border);
             color: var(--dc-muted);
             font-size: 0.85rem;
+            padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
         }
     </style>
     {% block extra_css %}{% endblock %}
@@ -272,37 +319,37 @@
                 <span>Dev<span class="fw-normal text-white-50">Cursos</span></span>
             </a>
 
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir menú de navegación">
+            <button class="navbar-toggler border-0 p-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir menú de navegación">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse justify-content-end mt-3 mt-lg-0" id="navbarNav">
-                <ul class="navbar-nav align-items-lg-center gap-lg-2">
+                <ul class="navbar-nav align-items-stretch align-items-lg-center gap-1 gap-lg-2">
                     {% if user.is_authenticated %}
                         <li class="nav-item">
-                            <a class="dc-nav-link d-inline-block" href="#mis-cursos">Mis cursos</a>
+                            <a class="dc-nav-link w-100 justify-content-start" href="#mis-cursos">Mis cursos</a>
                         </li>
                         <li class="nav-item">
-                            <a class="dc-nav-link d-inline-block" href="#catalogo">Catálogo</a>
+                            <a class="dc-nav-link w-100 justify-content-start" href="#catalogo">Catálogo</a>
                         </li>
-                        <li class="nav-item border-start border-secondary border-opacity-25 ps-lg-3 ms-lg-2 my-2 my-lg-0">
-                            <span class="small text-white-50">Sesión: <strong class="text-white">{{ user.username }}</strong></span>
+                        <li class="nav-item border-top border-lg-top-0 border-lg-start border-secondary border-opacity-25 pt-2 pt-lg-0 ps-lg-3 ms-lg-2 my-1 my-lg-0">
+                            <span class="small text-white-50 d-block px-2 px-lg-0">Sesión: <strong class="text-white">{{ user.username }}</strong></span>
                         </li>
-                        <li class="nav-item ms-lg-2">
-                            <form action="{% url 'logout' %}" method="POST" class="d-inline">
+                        <li class="nav-item ms-lg-2 mt-1 mt-lg-0">
+                            <form action="{% url 'logout' %}" method="POST" class="m-0">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-outline-light btn-sm px-3">Cerrar sesión</button>
+                                <button type="submit" class="btn btn-outline-light btn-sm w-100 w-lg-auto px-3 py-2">Cerrar sesión</button>
                             </form>
                         </li>
                     {% else %}
                         <li class="nav-item">
-                            <a class="dc-nav-link d-inline-block" href="{% url 'inicio' %}#oferta-academica">Oferta académica</a>
+                            <a class="dc-nav-link w-100 justify-content-start" href="{% url 'inicio' %}#oferta-academica">Oferta académica</a>
                         </li>
-                        <li class="nav-item my-2 my-lg-0">
-                            <a class="dc-nav-link d-inline-block" href="{% url 'login' %}">Iniciar sesión</a>
+                        <li class="nav-item">
+                            <a class="dc-nav-link w-100 justify-content-start" href="{% url 'login' %}">Iniciar sesión</a>
                         </li>
-                        <li class="nav-item ms-lg-1">
-                            <a class="btn btn-dc-primary btn-sm px-3 py-2" href="{% url 'registro' %}">Crear cuenta</a>
+                        <li class="nav-item ms-lg-1 mt-1 mt-lg-0">
+                            <a class="btn btn-dc-primary btn-sm w-100 w-lg-auto px-3 py-2 d-inline-flex align-items-center justify-content-center" href="{% url 'registro' %}">Crear cuenta</a>
                         </li>
                     {% endif %}
                 </ul>
@@ -314,8 +361,8 @@
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="dc-footer py-4">
-        <div class="container-fluid px-3 px-lg-5 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+    <footer class="dc-footer pt-4">
+        <div class="container-fluid px-3 px-lg-5 d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
             <span><strong class="text-dark">DevCursos</strong> · Plataforma de formación tecnológica</span>
             <span>Acceso gratuito con gestión de horarios y aula virtual</span>
         </div>
