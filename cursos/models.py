@@ -6,10 +6,17 @@ from django.dispatch import receiver
 
 
 class Profesor(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, null=True, blank=True)
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="perfil_profesor",
+    )
     nombre = models.CharField(max_length=100)
     especialidad = models.CharField(max_length=150)
     email = models.EmailField(unique=True)
+    activo = models.BooleanField(default=True)
 
     class Meta:
         verbose_name = "Profesor"
@@ -24,12 +31,24 @@ class Curso(models.Model):
     nombre = models.CharField(max_length=100)
     descripcion = models.TextField()
     proposito = models.TextField(blank=True, null=True)
-    profesor = models.ForeignKey(Profesor, on_delete=models.CASCADE, related_name="cursos")
+    profesor = models.ForeignKey(
+        Profesor,
+        on_delete=models.CASCADE,
+        related_name="cursos",
+    )
     cupos_disponibles = models.PositiveIntegerField(default=20)
-    imagen = models.URLField(blank=True, null=True, help_text="Pega aquí el enlace de la imagen")
+    imagen = models.URLField(
+        blank=True,
+        null=True,
+        help_text="Pega aquí el enlace externo de la imagen (recomendado para Render).",
+    )
 
     # Campos para el aula virtual
-    link_meet = models.URLField(blank=True, null=True, help_text="Enlace de la sala de Google Meet")
+    link_meet = models.URLField(
+        blank=True,
+        null=True,
+        help_text="Enlace de la sala de Google Meet",
+    )
     contenido_bibliografico = models.URLField(
         max_length=500,
         blank=True,
@@ -63,7 +82,11 @@ class Horario(models.Model):
         ("SAB", "Sábado"),
     ]
 
-    curso = models.ForeignKey(Curso, on_delete=models.CASCADE, related_name="horarios")
+    curso = models.ForeignKey(
+        Curso,
+        on_delete=models.CASCADE,
+        related_name="horarios",
+    )
     dia = models.CharField(max_length=3, choices=DIAS_SEMANA)
     hora_inicio = models.TimeField()
     hora_fin = models.TimeField()
@@ -83,13 +106,34 @@ class Horario(models.Model):
 
 
 class Estudiante(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name="estudiante",
+    )
     carnet = models.CharField(max_length=20, unique=True, blank=True, null=True)
     carrera = models.CharField(max_length=100, default="Informática")
+    foto_url = models.URLField(
+        max_length=500,
+        blank=True,
+        null=True,
+        verbose_name="URL de foto de perfil",
+        help_text="Enlace directo a una imagen pública (en Render el almacenamiento local es efímero).",
+    )
 
     class Meta:
         verbose_name = "Estudiante"
         verbose_name_plural = "Estudiantes"
+
+    @property
+    def iniciales(self):
+        nombre = (self.user.first_name or "").strip()
+        apellido = (self.user.last_name or "").strip()
+        if nombre and apellido:
+            return f"{nombre[0]}{apellido[0]}".upper()
+        if nombre:
+            return nombre[:2].upper()
+        return (self.user.username[:2] or "DC").upper()
 
     def __str__(self):
         return f"{self.user.username} ({self.carnet or 'Sin carnet'})"
@@ -107,9 +151,23 @@ class Inscripcion(models.Model):
             )
         ]
 
-    estudiante = models.ForeignKey(Estudiante, on_delete=models.CASCADE, related_name="inscripciones")
-    curso = models.ForeignKey(Curso, on_delete=models.CASCADE, related_name="inscripciones")
-    horario_elegido = models.ForeignKey(Horario, on_delete=models.CASCADE, null=True, blank=True)
+    estudiante = models.ForeignKey(
+        Estudiante,
+        on_delete=models.CASCADE,
+        related_name="inscripciones",
+    )
+    curso = models.ForeignKey(
+        Curso,
+        on_delete=models.CASCADE,
+        related_name="inscripciones",
+    )
+    horario_elegido = models.ForeignKey(
+        Horario,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="inscripciones",
+    )
     fecha_inscripcion = models.DateTimeField(auto_now_add=True)
 
     def clean(self):
@@ -151,6 +209,29 @@ class Inscripcion(models.Model):
 
     def __str__(self):
         return f"{self.estudiante} -> {self.curso.nombre} ({self.horario_elegido or 'General'})"
+
+
+class AvisoCurso(models.Model):
+    curso = models.ForeignKey(
+        Curso,
+        on_delete=models.CASCADE,
+        related_name="avisos",
+    )
+    profesor = models.ForeignKey(
+        Profesor,
+        on_delete=models.CASCADE,
+        related_name="avisos_publicados",
+    )
+    mensaje = models.TextField(max_length=600)
+    creado_en = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Aviso de curso"
+        verbose_name_plural = "Avisos de cursos"
+        ordering = ["-creado_en"]
+
+    def __str__(self):
+        return f"[{self.curso.nombre}] {self.mensaje[:40]}"
 
 
 @receiver(post_save, sender=User)
