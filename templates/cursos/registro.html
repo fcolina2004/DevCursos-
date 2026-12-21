@@ -14,10 +14,10 @@
     </div>
 
     <div class="col-lg-7 d-flex align-items-center justify-content-center bg-white p-3 p-sm-5">
-        <div class="w-100 dc-auth-form" style="max-width: 440px;">
+        <div class="w-100 dc-auth-form" style="max-width: 460px;">
             <span class="dc-kicker-dark mb-1">Nueva cuenta</span>
             <h1 class="h3 fw-bold text-dark mb-1">Regístrate en DevCursos</h1>
-            <p class="small text-secondary mb-4">Completa los datos para crear tu perfil de estudiante.</p>
+            <p class="small text-secondary mb-4">Completa tus datos reales para crear tu perfil de estudiante.</p>
 
             {% if form.errors %}
                 <div class="alert alert-danger py-2 px-3 small mb-3" role="alert">
@@ -28,13 +28,30 @@
             <form method="POST" novalidate>
                 {% csrf_token %}
 
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label for="{{ form.first_name.id_for_label }}" class="form-label small fw-semibold text-dark">Nombres</label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                            <div class="text-danger small mt-1">{{ form.first_name.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="{{ form.last_name.id_for_label }}" class="form-label small fw-semibold text-dark">Apellidos</label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                            <div class="text-danger small mt-1">{{ form.last_name.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
                 <div class="mb-3">
                     <label for="{{ form.username.id_for_label }}" class="form-label small fw-semibold text-dark">Nombre de usuario</label>
                     {{ form.username }}
                     {% if form.username.errors %}
                         <div class="text-danger small mt-1">{{ form.username.errors|striptags }}</div>
                     {% else %}
-                        <div class="form-text small text-muted">Obligatorio. Máximo 150 caracteres: solo letras, números y @ / . / + / - / _.</div>
+                        <div class="form-text small text-muted">Obligatorio. Solo letras, números y @ / . / + / - / _.</div>
                     {% endif %}
                 </div>
 
@@ -59,8 +76,7 @@
                     <ul>
                         <li>No puede ser demasiado parecida a tu nombre de usuario.</li>
                         <li>Debe tener al menos 8 caracteres.</li>
-                        <li>No puede ser una contraseña muy común.</li>
-                        <li>No puede estar formada únicamente por números.</li>
+                        <li>No puede ser una contraseña muy común ni solo números.</li>
                     </ul>
                 </div>
 
@@ -69,8 +85,6 @@
                     {{ form.password2 }}
                     {% if form.password2.errors %}
                         <div class="text-danger small mt-1">{{ form.password2.errors|striptags }}</div>
-                    {% else %}
-                        <div class="form-text small text-muted">Introduce la misma contraseña para verificarla.</div>
                     {% endif %}
                 </div>
 
