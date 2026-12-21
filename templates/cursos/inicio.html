@@ -2,7 +2,93 @@
 
 {% block title %}DevCursos | Formación Tecnológica Gratuita{% endblock %}
 
+{% block extra_css %}
+<style>
+    /* Splash de bienvenida (solo invitados) */
+    .dc-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        background-color: #090d16;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        opacity: 1;
+        transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .dc-splash.is-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    .dc-splash-logo {
+        width: 84px;
+        height: 84px;
+        animation: dcPulseIn 0.6s ease-out both;
+    }
+
+    @keyframes dcPulseIn {
+        from { opacity: 0; transform: scale(0.88); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Revelación por scroll (CSS + IntersectionObserver) */
+    .dc-reveal {
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .dc-reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* Composición centrada y simétrica para la franja de rutas */
+    .dc-route-card {
+        background-color: #f8fafc;
+        border: 1px solid var(--dc-border);
+        border-radius: 10px;
+        padding: 1.5rem 1.25rem;
+        text-align: center;
+        height: 100%;
+    }
+
+    .dc-aviso-box {
+        background-color: #f8fafc;
+        border-left: 3px solid var(--dc-accent);
+        border-radius: 6px;
+        padding: 0.75rem 0.9rem;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
+{% if not user.is_authenticated %}
+    <!-- Splash controlado por sessionStorage y prefers-reduced-motion -->
+    <div id="dcSplash" class="dc-splash is-hidden" aria-hidden="true">
+        <div class="dc-splash-logo">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+                <defs>
+                    <linearGradient id="dc-sp-g" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#1e293b"/>
+                        <stop offset="100%" stop-color="#090d16"/>
+                    </linearGradient>
+                </defs>
+                <rect x="12" y="12" width="232" height="232" rx="44" fill="url(#dc-sp-g)" stroke="#334155" stroke-width="2"/>
+                <path d="M104 92 L58 128 L104 164" fill="none" stroke="#f8fafc" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="144" y1="84" x2="114" y2="172" stroke="#2dd4bf" stroke-width="16" stroke-linecap="round"/>
+                <path d="M158 92 L204 128 L158 164" fill="none" stroke="#f8fafc" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <span class="text-white fw-bold tracking-tight" style="letter-spacing: 0.04em;">Dev<span class="text-white-50 fw-normal">Cursos</span></span>
+    </div>
+{% endif %}
+
 {% if mensaje or error %}
 <div class="container-fluid px-3 px-lg-5 pt-3">
     {% if mensaje %}
@@ -37,12 +123,12 @@
                     </div>
                 </div>
                 <div class="col-lg-6">
-                    <div class="ratio ratio-16x9 rounded-3 overflow-hidden border border-secondary border-opacity-25">
+                    <div class="ratio ratio-16x9 rounded-3 overflow-hidden border border-secondary border-opacity-25 shadow">
                         <img
-                            src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80"
-                            alt="Estudiantes trabajando en proyectos de programación"
+                            src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80"
+                            alt="Entorno de desarrollo de software con código en pantalla"
                             class="w-100 h-100"
-                            style="object-fit: cover;"
+                            style="object-fit: cover; object-position: center;"
                         >
                     </div>
                 </div>
@@ -50,24 +136,30 @@
         </div>
     </section>
 
-    <!-- FRANJA DE PROPUESTA DE VALOR -->
+    <!-- FRANJA DE PROPUESTA DE VALOR (CENTRADA Y EQUILIBRADA) -->
     <section class="bg-white border-bottom">
         <div class="container-fluid px-3 px-lg-5 py-4 py-lg-5">
-            <div class="row g-4">
-                <div class="col-md-4">
-                    <span class="dc-kicker-dark mb-1">01 · Ruta técnica</span>
-                    <h2 class="h5 fw-bold text-dark mb-2">Contenido estructurado</h2>
-                    <p class="small text-secondary mb-0">Cursos enfocados en backend, bases de datos, lógica algorítmica y desarrollo web con enfoque práctico.</p>
+            <div class="row g-3 g-lg-4 justify-content-center">
+                <div class="col-md-4 dc-reveal">
+                    <div class="dc-route-card">
+                        <span class="dc-kicker-dark mb-2">01 · Ruta técnica</span>
+                        <h2 class="h5 fw-bold text-dark mb-2">Contenido estructurado</h2>
+                        <p class="small text-secondary mb-0">Cursos enfocados en backend, bases de datos, lógica algorítmica y desarrollo web con enfoque práctico.</p>
+                    </div>
                 </div>
-                <div class="col-md-4">
-                    <span class="dc-kicker-dark mb-1">02 · Sin cruces</span>
-                    <h2 class="h5 fw-bold text-dark mb-2">Control de horarios y cupos</h2>
-                    <p class="small text-secondary mb-0">El sistema valida automáticamente que tus bloques seleccionados no se solapen entre materias inscritas.</p>
+                <div class="col-md-4 dc-reveal">
+                    <div class="dc-route-card">
+                        <span class="dc-kicker-dark mb-2">02 · Sin cruces</span>
+                        <h2 class="h5 fw-bold text-dark mb-2">Control de horarios y cupos</h2>
+                        <p class="small text-secondary mb-0">El sistema valida automáticamente que tus bloques seleccionados no se solapen entre materias inscritas.</p>
+                    </div>
                 </div>
-                <div class="col-md-4">
-                    <span class="dc-kicker-dark mb-1">03 · Aula centralizada</span>
-                    <h2 class="h5 fw-bold text-dark mb-2">Clases en vivo y recursos</h2>
-                    <p class="small text-secondary mb-0">Acceso directo a sesiones de Google Meet, documentación de referencia y grabaciones de cada módulo.</p>
+                <div class="col-md-4 dc-reveal">
+                    <div class="dc-route-card">
+                        <span class="dc-kicker-dark mb-2">03 · Aula centralizada</span>
+                        <h2 class="h5 fw-bold text-dark mb-2">Clases en vivo y recursos</h2>
+                        <p class="small text-secondary mb-0">Acceso directo a sesiones de Google Meet, avisos del profesor, documentación y grabaciones.</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -85,9 +177,11 @@
 
         <div class="row g-3 g-md-4">
             {% for curso in cursos %}
-                <div class="col-12 col-sm-6 col-xl-4">
+                <div class="col-12 col-sm-6 col-xl-4 dc-reveal">
                     <article class="dc-course-card h-100 d-flex flex-column">
-                        {% if "Tendencias" in curso.nombre %}
+                        {% if curso.imagen %}
+                            <img src="{{ curso.imagen }}" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
+                        {% elif "Tendencias" in curso.nombre %}
                             <img src="https://images.unsplash.com/photo-1547658719-da2b51169166?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
                         {% elif "Bases" in curso.nombre %}
                             <img src="https://images.unsplash.com/photo-1544383835-bda2bc66a55d?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
@@ -105,23 +199,7 @@
 
                         <div class="p-3 p-sm-4 d-flex flex-column flex-grow-1">
                             <h3 class="h5 fw-bold text-dark mb-2">{{ curso.nombre }}</h3>
-                            <p class="small text-secondary mb-3 flex-grow-1">
-                                {% if "Tendencias" in curso.nombre %}
-                                    Desarrollo backend moderno con Django, arquitectura escalable y buenas prácticas de seguridad.
-                                {% elif "Bases" in curso.nombre %}
-                                    Diseño, modelado y optimización de bases de datos relacionales y no relacionales.
-                                {% elif "Introducción" in curso.nombre %}
-                                    Fundamentos de lógica, pensamiento computacional y diseño de algoritmos esenciales.
-                                {% elif "Programación" in curso.nombre %}
-                                    Construcción de aplicaciones web completas integrando servidor y cliente.
-                                {% elif "Estructura" in curso.nombre %}
-                                    Organización y manipulación eficiente de datos en memoria para optimizar rendimiento.
-                                {% elif "Multimedia" in curso.nombre %}
-                                    Optimización de recursos visuales e interfaces interactivas orientadas al usuario.
-                                {% else %}
-                                    {{ curso.descripcion }}
-                                {% endif %}
-                            </p>
+                            <p class="small text-secondary mb-3 flex-grow-1">{{ curso.descripcion }}</p>
                             <a href="{% url 'registro' %}" class="btn btn-dc-outline btn-sm w-100 w-sm-auto align-self-sm-start px-3 d-inline-flex align-items-center justify-content-center">Ver horarios al registrarte</a>
                         </div>
                     </article>
@@ -135,12 +213,12 @@
     </section>
 
 {% else %}
-    <!-- PANEL DE ESTUDIANTE -->
+    <!-- PANEL DE ESTUDIANTE (LIMPIO Y DIRECTO) -->
     <div class="bg-white border-bottom">
         <div class="container-fluid px-3 px-lg-5 py-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
             <div>
                 <span class="dc-kicker-dark">Panel de estudiante</span>
-                <h1 class="h3 fw-bold text-dark mb-0">Bienvenido, {{ user.username }}</h1>
+                <h1 class="h3 fw-bold text-dark mb-0">Bienvenido, {{ user.first_name|default:user.username }}</h1>
             </div>
             <p class="small text-secondary mb-0">Gestiona tus horarios asignados e ingresa a tus aulas virtuales.</p>
         </div>
@@ -166,25 +244,23 @@
                                     </div>
 
                                     <div class="mb-3 flex-grow-1">
-                                        {% for ins in curso.inscripciones.all %}
-                                            {% if ins.estudiante.user == request.user %}
-                                                <div class="p-2 px-3 bg-light rounded-2 border mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                                    <div>
-                                                        <div class="small fw-semibold text-dark">{{ ins.horario_elegido.get_dia_display }}</div>
-                                                        <div class="text-secondary" style="font-size: 0.8rem;">
-                                                            {{ ins.horario_elegido.hora_inicio|time:"H:i" }} – {{ ins.horario_elegido.hora_fin|time:"H:i" }}
-                                                        </div>
+                                        {% for ins in curso.mis_inscripciones %}
+                                            <div class="p-2 px-3 bg-light rounded-2 border mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                                <div>
+                                                    <div class="small fw-semibold text-dark">{{ ins.horario_elegido.get_dia_display }}</div>
+                                                    <div class="text-secondary" style="font-size: 0.8rem;">
+                                                        {{ ins.horario_elegido.hora_inicio|time:"H:i" }} – {{ ins.horario_elegido.hora_fin|time:"H:i" }}
                                                     </div>
-                                                    <form action="" method="POST" class="m-0">
-                                                        {% csrf_token %}
-                                                        <input type="hidden" name="accion" value="cancelar">
-                                                        <input type="hidden" name="inscripcion_id" value="{{ ins.id }}">
-                                                        <button type="submit" class="btn btn-outline-danger btn-sm px-3" style="min-height: 36px; font-size: 0.78rem;">
-                                                            Cancelar
-                                                        </button>
-                                                    </form>
                                                 </div>
-                                            {% endif %}
+                                                <form action="" method="POST" class="m-0">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="accion" value="cancelar">
+                                                    <input type="hidden" name="inscripcion_id" value="{{ ins.id }}">
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm px-3" style="min-height: 36px; font-size: 0.78rem;">
+                                                        Cancelar
+                                                    </button>
+                                                </form>
+                                            </div>
                                         {% endfor %}
                                     </div>
 
@@ -195,7 +271,7 @@
                             </div>
 
                             <!-- Modal del Aula Virtual -->
-                            <div class="modal fade" id="aulaModal{{ curso.id }}" tabindex="-1" aria-labelledby="aulaModalLabel{{ curso.id }}" aria-hidden="true">
+                            <div class="modal fade dc-aula-modal" id="aulaModal{{ curso.id }}" data-curso-id="{{ curso.id }}" data-latido-url="{% url 'aula_latido' curso.id %}" tabindex="-1" aria-labelledby="aulaModalLabel{{ curso.id }}" aria-hidden="true">
                                 <div class="modal-dialog modal-lg modal-dialog-centered modal-fullscreen-sm-down">
                                     <div class="modal-content border-0 shadow rounded-3 overflow-hidden">
                                         <div class="modal-header text-white" style="background-color: var(--dc-ink);">
@@ -220,6 +296,23 @@
                                                     <span class="badge text-bg-secondary align-self-start align-self-sm-center">Sala aún no asignada</span>
                                                 {% endif %}
                                             </div>
+
+                                            <!-- Avisos del profesor -->
+                                            <h6 class="fw-bold text-dark mb-2">Avisos del profesor</h6>
+                                            {% if curso.avisos.all %}
+                                                <div class="d-flex flex-column gap-2 mb-4">
+                                                    {% for aviso in curso.avisos.all|slice:":5" %}
+                                                        <div class="dc-aviso-box">
+                                                            <div class="small text-dark">{{ aviso.mensaje }}</div>
+                                                            <div class="text-muted mt-1" style="font-size: 0.74rem;">
+                                                                {{ aviso.profesor.nombre }} · {{ aviso.creado_en|date:"d/m/Y H:i" }}
+                                                            </div>
+                                                        </div>
+                                                    {% endfor %}
+                                                </div>
+                                            {% else %}
+                                                <p class="small text-secondary fst-italic mb-4">El profesor aún no ha publicado avisos.</p>
+                                            {% endif %}
 
                                             <h6 class="fw-bold text-dark mb-2">Contenido bibliográfico</h6>
                                             {% if curso.contenido_bibliografico %}
@@ -339,4 +432,83 @@
         </section>
     </div>
 {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        // 1. Splash de bienvenida (solo invitados, 1 vez por sesión)
+        const splash = document.getElementById("dcSplash");
+        if (splash && !reducedMotion && !sessionStorage.getItem("dc_splash_seen")) {
+            splash.classList.remove("is-hidden");
+            sessionStorage.setItem("dc_splash_seen", "1");
+            setTimeout(() => splash.classList.add("is-hidden"), 850);
+        }
+
+        // 2. Revelación al hacer scroll (IntersectionObserver nativo)
+        const revealEls = document.querySelectorAll(".dc-reveal");
+        if (revealEls.length) {
+            if (reducedMotion || !("IntersectionObserver" in window)) {
+                revealEls.forEach((el) => el.classList.add("is-visible"));
+            } else {
+                const observer = new IntersectionObserver(
+                    (entries, obs) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add("is-visible");
+                                obs.unobserve(entry.target);
+                            }
+                        });
+                    },
+                    { threshold: 0.12 }
+                );
+                revealEls.forEach((el) => observer.observe(el));
+            }
+        }
+
+        // 3. Modales de aula virtual: detener audio de YouTube y enviar latido de presencia
+        const getCookie = (name) => {
+            const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+            return match ? decodeURIComponent(match[2]) : "";
+        };
+
+        document.querySelectorAll(".dc-aula-modal").forEach((modalEl) => {
+            let heartbeatTimer = null;
+            const latidoUrl = modalEl.dataset.latidoUrl;
+
+            const enviarLatido = () => {
+                if (!latidoUrl) return;
+                fetch(latidoUrl, {
+                    method: "POST",
+                    headers: { "X-CSRFToken": getCookie("csrftoken") },
+                    credentials: "same-origin",
+                }).catch(() => {});
+            };
+
+            modalEl.addEventListener("show.bs.modal", () => {
+                modalEl.querySelectorAll("iframe[data-src]").forEach((iframe) => {
+                    iframe.setAttribute("src", iframe.getAttribute("data-src"));
+                });
+                enviarLatido();
+                heartbeatTimer = setInterval(enviarLatido, 25000);
+            });
+
+            modalEl.addEventListener("hidden.bs.modal", () => {
+                if (heartbeatTimer) {
+                    clearInterval(heartbeatTimer);
+                    heartbeatTimer = null;
+                }
+                modalEl.querySelectorAll("iframe").forEach((iframe) => {
+                    const currentSrc = iframe.getAttribute("src");
+                    if (currentSrc) {
+                        iframe.setAttribute("data-src", currentSrc);
+                        iframe.setAttribute("src", "");
+                    }
+                });
+            });
+        });
+    })();
+</script>
 {% endblock %}
