@@ -49,7 +49,7 @@ def registro(request):
             return redirect("login")
     else:
         form = RegistroForm()
-    return render(request, "cursos/registro.html", {"form": form})
+    return render(request, "registro.html", {"form": form})
 
 
 def inicio(request):
@@ -173,7 +173,7 @@ def inicio(request):
 
     return render(
         request,
-        "cursos/inicio.html",
+        "inicio.html",
         {
             "cursos": cursos,
             "mensaje": mensaje,
@@ -233,7 +233,7 @@ def perfil(request):
 
     return render(
         request,
-        "cursos/perfil.html",
+        "perfil.html",
         {
             "perfil_form": perfil_form,
             "password_form": password_form,
@@ -281,7 +281,7 @@ def profesor_panel(request):
 
     return render(
         request,
-        "cursos/profesor/panel.html",
+        "profesor/panel.html",
         {
             "profesor": profesor,
             "cursos": cursos,
@@ -308,7 +308,7 @@ def profesor_curso_crear(request):
 
     return render(
         request,
-        "cursos/profesor/curso_form.html",
+        "profesor/curso_form.html",
         {
             "form": form,
             "titulo": "Crear nueva materia",
@@ -335,7 +335,7 @@ def profesor_curso_editar(request, curso_id):
 
     return render(
         request,
-        "cursos/profesor/curso_form.html",
+        "profesor/curso_form.html",
         {
             "form": form,
             "curso": curso,
@@ -386,7 +386,7 @@ def profesor_horarios(request, curso_id):
 
     return render(
         request,
-        "cursos/profesor/horarios.html",
+        "profesor/horarios.html",
         {
             "curso": curso,
             "horarios": horarios,
@@ -446,7 +446,7 @@ def profesor_inscritos(request, curso_id):
 
     return render(
         request,
-        "cursos/profesor/inscritos.html",
+        "profesor/inscritos.html",
         {
             "curso": curso,
             "lista_alumnos": lista_alumnos,
