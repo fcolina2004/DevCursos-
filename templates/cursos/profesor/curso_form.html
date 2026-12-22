@@ -1,0 +1,47 @@
+{% extends 'cursos/base.html' %}
+
+{% block title %}{{ titulo }} | DevCursos{% endblock %}
+
+{% block content %}
+<div class="bg-white border-bottom">
+    <div class="container-fluid px-3 px-lg-5 py-4 d-flex justify-content-between align-items-center gap-2">
+        <div>
+            <span class="dc-kicker-dark">Gestión de materias</span>
+            <h1 class="h4 fw-bold text-dark mb-0">{{ titulo }}</h1>
+        </div>
+        <a href="{% url 'profesor_panel' %}" class="btn btn-dc-outline btn-sm px-3">← Volver</a>
+    </div>
+</div>
+
+<div class="container-fluid px-3 px-lg-5 py-4 py-lg-5">
+    <div class="dc-panel p-3 p-sm-4 mx-auto" style="max-width: 760px;">
+        {% if es_edicion %}
+            <div class="alert alert-light border small mb-4">
+                Actualmente hay <strong>{{ inscritos_activos }}</strong> inscripciones activas en esta materia. Los cupos disponibles reflejan los puestos restantes para nuevos ingresos.
+            </div>
+        {% endif %}
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="mb-3">
+                    <label for="{{ field.id_for_label }}" class="form-label small fw-semibold text-dark">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <div class="form-text small text-muted">{{ field.help_text }}</div>
+                    {% endif %}
+                    {% if field.errors %}
+                        <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn btn-dc-primary px-4">Guardar materia</button>
+                <a href="{% url 'profesor_panel' %}" class="btn btn-dc-outline px-4">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
