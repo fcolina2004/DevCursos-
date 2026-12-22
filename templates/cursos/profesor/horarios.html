@@ -1,0 +1,84 @@
+{% extends 'cursos/base.html' %}
+
+{% block title %}Horarios · {{ curso.nombre }} | DevCursos{% endblock %}
+
+{% block content %}
+<div class="bg-white border-bottom">
+    <div class="container-fluid px-3 px-lg-5 py-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <span class="dc-kicker-dark">Bloques horarios</span>
+            <h1 class="h4 fw-bold text-dark mb-0">{{ curso.nombre }}</h1>
+        </div>
+        <a href="{% url 'profesor_panel' %}" class="btn btn-dc-outline btn-sm px-3">← Panel profesor</a>
+    </div>
+</div>
+
+<div class="container-fluid px-3 px-lg-5 py-4 py-lg-5">
+    {% if mensaje %}
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+            {{ mensaje }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    {% endif %}
+    {% if error %}
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+            {{ error }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="dc-panel p-3 p-sm-4">
+                <h2 class="h5 fw-bold text-dark mb-3">Agregar bloque horario</h2>
+                <form method="POST" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.dia.id_for_label }}" class="form-label small fw-semibold text-dark">Día</label>
+                        {{ form.dia }}
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <label for="{{ form.hora_inicio.id_for_label }}" class="form-label small fw-semibold text-dark">Hora inicio</label>
+                            {{ form.hora_inicio }}
+                        </div>
+                        <div class="col-6">
+                            <label for="{{ form.hora_fin.id_for_label }}" class="form-label small fw-semibold text-dark">Hora fin</label>
+                            {{ form.hora_fin }}
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-dc-primary w-100">Agregar bloque</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="dc-panel p-3 p-sm-4">
+                <h2 class="h5 fw-bold text-dark mb-3">Horarios configurados</h2>
+                {% if horarios %}
+                    <div class="d-flex flex-column gap-2">
+                        {% for h in horarios %}
+                            <div class="p-3 bg-light rounded-2 border d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div>
+                                    <div class="fw-semibold text-dark">{{ h.get_dia_display }} · {{ h.hora_inicio|time:"H:i" }} – {{ h.hora_fin|time:"H:i" }}</div>
+                                    <div class="small text-secondary">{{ h.total_inscritos }} estudiante(s) inscrito(s)</div>
+                                </div>
+                                <form method="POST" class="m-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="accion" value="eliminar">
+                                    <input type="hidden" name="horario_id" value="{{ h.id }}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" {% if h.total_inscritos > 0 %}disabled title="Tiene estudiantes inscritos"{% endif %}>
+                                        Eliminar
+                                    </button>
+                                </form>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="small text-secondary mb-0">Aún no hay bloques horarios definidos para este curso.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
