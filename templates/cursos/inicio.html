@@ -64,6 +64,22 @@
         border-radius: 6px;
         padding: 0.75rem 0.9rem;
     }
+
+    @keyframes dcAvisoFlash {
+        0% { background-color: #ccfbf1; border-left-color: #0f766e; }
+        100% { background-color: #f8fafc; border-left-color: var(--dc-accent); }
+    }
+
+    .dc-aviso-nuevo {
+        animation: dcAvisoFlash 2.2s ease-out;
+    }
+
+    /* Centrado estricto del modal del aula en móvil y PC */
+    .dc-aula-modal .modal-dialog {
+        margin-left: auto;
+        margin-right: auto;
+        padding: 0.5rem;
+    }
 </style>
 {% endblock %}
 
@@ -118,7 +134,7 @@
                         Organiza tu carga académica sin cruces de horario, reserva cupo en cursos técnicos y accede a clases en vivo, guías y material grabado desde un solo lugar.
                     </p>
                     <div class="d-flex flex-column flex-sm-row gap-2 gap-sm-3">
-                        <a href="{% url 'registro' %}" class="btn btn-dc-primary px-4 py-2 d-inline-flex align-items-center justify-content-center">Crear cuenta gratis</a>
+                        <a href="{% url 'registro' %}" class="btn btn-dc-primary px-4 py-2">Crear cuenta gratis</a>
                         <a href="{% url 'login' %}" class="btn btn-outline-light px-4 py-2 d-inline-flex align-items-center justify-content-center">Iniciar sesión</a>
                     </div>
                 </div>
@@ -182,13 +198,13 @@
                         {% if curso.imagen %}
                             <img src="{{ curso.imagen }}" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
                         {% elif "Tendencias" in curso.nombre %}
-                            <img src="https://images.unsplash.com/photo-1547658719-da2b51169166?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
+                            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
                         {% elif "Bases" in curso.nombre %}
                             <img src="https://images.unsplash.com/photo-1544383835-bda2bc66a55d?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
                         {% elif "Introducción" in curso.nombre %}
                             <img src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
                         {% elif "Programación" in curso.nombre %}
-                            <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
+                            <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
                         {% elif "Estructura" in curso.nombre %}
                             <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
                         {% elif "Multimedia" in curso.nombre %}
@@ -200,7 +216,7 @@
                         <div class="p-3 p-sm-4 d-flex flex-column flex-grow-1">
                             <h3 class="h5 fw-bold text-dark mb-2">{{ curso.nombre }}</h3>
                             <p class="small text-secondary mb-3 flex-grow-1">{{ curso.descripcion }}</p>
-                            <a href="{% url 'registro' %}" class="btn btn-dc-outline btn-sm w-100 w-sm-auto align-self-sm-start px-3 d-inline-flex align-items-center justify-content-center">Ver horarios al registrarte</a>
+                            <a href="{% url 'registro' %}" class="btn btn-dc-outline btn-sm w-100 w-sm-auto align-self-sm-start px-3">Ver horarios al registrarte</a>
                         </div>
                     </article>
                 </div>
@@ -271,11 +287,16 @@
                             </div>
 
                             <!-- Modal del Aula Virtual -->
-                            <div class="modal fade dc-aula-modal" id="aulaModal{{ curso.id }}" data-curso-id="{{ curso.id }}" data-latido-url="{% url 'aula_latido' curso.id %}" tabindex="-1" aria-labelledby="aulaModalLabel{{ curso.id }}" aria-hidden="true">
-                                <div class="modal-dialog modal-lg modal-dialog-centered modal-fullscreen-sm-down">
+                            <div class="modal fade dc-aula-modal" id="aulaModal{{ curso.id }}" data-curso-id="{{ curso.id }}" data-latido-url="{% url 'aula_latido' curso.id %}" data-salir-url="{% url 'aula_salir' curso.id %}" tabindex="-1" aria-labelledby="aulaModalLabel{{ curso.id }}" aria-hidden="true">
+                                <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                                     <div class="modal-content border-0 shadow rounded-3 overflow-hidden">
                                         <div class="modal-header text-white" style="background-color: var(--dc-ink);">
-                                            <h5 class="modal-title fw-bold fs-6 fs-sm-5 text-break" id="aulaModalLabel{{ curso.id }}">Aula virtual · {{ curso.nombre }}</h5>
+                                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                                <h5 class="modal-title fw-bold fs-6 fs-sm-5 text-break mb-0" id="aulaModalLabel{{ curso.id }}">Aula virtual · {{ curso.nombre }}</h5>
+                                                <span class="badge bg-success bg-opacity-25 text-white border border-success border-opacity-50 d-inline-flex align-items-center gap-1" style="font-size: 0.7rem;">
+                                                    <span class="dc-dot-online" style="width:7px;height:7px;"></span> En vivo
+                                                </span>
+                                            </div>
                                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                                         </div>
                                         <div class="modal-body p-3 p-sm-4">
@@ -291,28 +312,26 @@
                                                     <p class="small text-secondary mb-0">Conéctate a la sala oficial de Google Meet.</p>
                                                 </div>
                                                 {% if curso.link_meet %}
-                                                    <a href="{{ curso.link_meet }}" target="_blank" rel="noopener noreferrer" class="btn btn-dc-primary btn-sm px-3 d-inline-flex align-items-center justify-content-center">Unirse a Meet</a>
+                                                    <a href="{{ curso.link_meet }}" target="_blank" rel="noopener noreferrer" class="btn btn-dc-primary btn-sm px-3">Unirse a Meet</a>
                                                 {% else %}
                                                     <span class="badge text-bg-secondary align-self-start align-self-sm-center">Sala aún no asignada</span>
                                                 {% endif %}
                                             </div>
 
-                                            <!-- Avisos del profesor -->
+                                            <!-- Avisos del profesor (actualización en vivo) -->
                                             <h6 class="fw-bold text-dark mb-2">Avisos del profesor</h6>
-                                            {% if curso.avisos.all %}
-                                                <div class="d-flex flex-column gap-2 mb-4">
-                                                    {% for aviso in curso.avisos.all|slice:":5" %}
-                                                        <div class="dc-aviso-box">
-                                                            <div class="small text-dark">{{ aviso.mensaje }}</div>
-                                                            <div class="text-muted mt-1" style="font-size: 0.74rem;">
-                                                                {{ aviso.profesor.nombre }} · {{ aviso.creado_en|date:"d/m/Y H:i" }}
-                                                            </div>
+                                            <div data-avisos-lista="{{ curso.id }}" class="d-flex flex-column gap-2 mb-4">
+                                                {% for aviso in curso.avisos.all|slice:":10" %}
+                                                    <div class="dc-aviso-box" data-aviso-id="{{ aviso.id }}">
+                                                        <div class="small text-dark">{{ aviso.mensaje }}</div>
+                                                        <div class="text-muted mt-1" style="font-size: 0.74rem;">
+                                                            {{ aviso.profesor.nombre }} · {{ aviso.creado_en|date:"d/m/Y H:i" }}
                                                         </div>
-                                                    {% endfor %}
-                                                </div>
-                                            {% else %}
-                                                <p class="small text-secondary fst-italic mb-4">El profesor aún no ha publicado avisos.</p>
-                                            {% endif %}
+                                                    </div>
+                                                {% empty %}
+                                                    <p class="small text-secondary fst-italic mb-0">El profesor aún no ha publicado avisos.</p>
+                                                {% endfor %}
+                                            </div>
 
                                             <h6 class="fw-bold text-dark mb-2">Contenido bibliográfico</h6>
                                             {% if curso.contenido_bibliografico %}
@@ -321,7 +340,7 @@
                                                         <div class="fw-semibold small text-dark">Documentación y enlace de referencia</div>
                                                         <div class="small text-secondary">Guía oficial o material complementario de la unidad.</div>
                                                     </div>
-                                                    <a href="{{ curso.contenido_bibliografico }}" target="_blank" rel="noopener noreferrer" class="btn btn-dc-outline btn-sm px-3 d-inline-flex align-items-center justify-content-center">Abrir recurso</a>
+                                                    <a href="{{ curso.contenido_bibliografico }}" target="_blank" rel="noopener noreferrer" class="btn btn-dc-outline btn-sm px-3">Abrir recurso</a>
                                                 </div>
                                             {% else %}
                                                 <p class="small text-secondary fst-italic mb-4">No hay contenido bibliográfico cargado todavía.</p>
@@ -370,8 +389,20 @@
                         <article class="dc-course-card h-100 d-flex flex-column">
                             {% if curso.imagen %}
                                 <img src="{{ curso.imagen }}" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
+                            {% elif "Tendencias" in curso.nombre %}
+                                <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
+                            {% elif "Bases" in curso.nombre %}
+                                <img src="https://images.unsplash.com/photo-1544383835-bda2bc66a55d?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
+                            {% elif "Introducción" in curso.nombre %}
+                                <img src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
+                            {% elif "Programación" in curso.nombre %}
+                                <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
+                            {% elif "Estructura" in curso.nombre %}
+                                <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
+                            {% elif "Multimedia" in curso.nombre %}
+                                <img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
                             {% else %}
-                                <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
+                                <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
                             {% endif %}
 
                             <div class="p-3 p-sm-4 d-flex flex-column flex-grow-1">
@@ -468,15 +499,75 @@
             }
         }
 
-        // 3. Modales de aula virtual: detener audio de YouTube y enviar latido de presencia
+        // 3. Modales de aula virtual: YouTube + latido en vivo (8s) + avisos + salida instantánea
         const getCookie = (name) => {
             const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
             return match ? decodeURIComponent(match[2]) : "";
         };
 
+        const escaparHtml = (texto) => {
+            const div = document.createElement("div");
+            div.textContent = texto || "";
+            return div.innerHTML;
+        };
+
+        const firmasAvisos = {};
+        let salidaActivaUrl = null;
+
+        const renderizarAvisos = (cursoId, avisos) => {
+            const contenedor = document.querySelector(`[data-avisos-lista="${cursoId}"]`);
+            if (!contenedor) return;
+
+            const nuevaFirma = avisos.map((a) => `${a.id}:${a.mensaje}`).join("|");
+            if (firmasAvisos[cursoId] === nuevaFirma) return;
+
+            const idsPrevios = new Set(
+                Array.from(contenedor.querySelectorAll("[data-aviso-id]")).map((el) => el.dataset.avisoId)
+            );
+            const yaInicializado = cursoId in firmasAvisos;
+            firmasAvisos[cursoId] = nuevaFirma;
+
+            if (!avisos.length) {
+                contenedor.innerHTML = `<p class="small text-secondary fst-italic mb-0">El profesor aún no ha publicado avisos.</p>`;
+                return;
+            }
+
+            contenedor.innerHTML = avisos
+                .map((a) => {
+                    const esNuevo = yaInicializado && !idsPrevios.has(String(a.id));
+                    return `
+                        <div class="dc-aviso-box ${esNuevo ? "dc-aviso-nuevo" : ""}" data-aviso-id="${a.id}">
+                            <div class="small text-dark">${escaparHtml(a.mensaje)}</div>
+                            <div class="text-muted mt-1" style="font-size: 0.74rem;">
+                                ${escaparHtml(a.profesor)} · ${escaparHtml(a.fecha)}
+                            </div>
+                        </div>
+                    `;
+                })
+                .join("");
+        };
+
+        const notificarSalida = (url) => {
+            if (!url) return;
+            const formData = new FormData();
+            formData.append("csrfmiddlewaretoken", getCookie("csrftoken"));
+            if (navigator.sendBeacon) {
+                navigator.sendBeacon(url, formData);
+            } else {
+                fetch(url, {
+                    method: "POST",
+                    body: formData,
+                    keepalive: true,
+                    credentials: "same-origin",
+                }).catch(() => {});
+            }
+        };
+
         document.querySelectorAll(".dc-aula-modal").forEach((modalEl) => {
             let heartbeatTimer = null;
+            const cursoId = modalEl.dataset.cursoId;
             const latidoUrl = modalEl.dataset.latidoUrl;
+            const salirUrl = modalEl.dataset.salirUrl;
 
             const enviarLatido = () => {
                 if (!latidoUrl) return;
@@ -484,15 +575,24 @@
                     method: "POST",
                     headers: { "X-CSRFToken": getCookie("csrftoken") },
                     credentials: "same-origin",
-                }).catch(() => {});
+                })
+                    .then((res) => (res.ok ? res.json() : null))
+                    .then((data) => {
+                        if (data && data.ok && Array.isArray(data.avisos)) {
+                            renderizarAvisos(cursoId, data.avisos);
+                        }
+                    })
+                    .catch(() => {});
             };
 
             modalEl.addEventListener("show.bs.modal", () => {
+                salidaActivaUrl = salirUrl;
                 modalEl.querySelectorAll("iframe[data-src]").forEach((iframe) => {
                     iframe.setAttribute("src", iframe.getAttribute("data-src"));
                 });
                 enviarLatido();
-                heartbeatTimer = setInterval(enviarLatido, 25000);
+                clearInterval(heartbeatTimer);
+                heartbeatTimer = setInterval(enviarLatido, 8000);
             });
 
             modalEl.addEventListener("hidden.bs.modal", () => {
@@ -500,6 +600,8 @@
                     clearInterval(heartbeatTimer);
                     heartbeatTimer = null;
                 }
+                notificarSalida(salirUrl);
+                salidaActivaUrl = null;
                 modalEl.querySelectorAll("iframe").forEach((iframe) => {
                     const currentSrc = iframe.getAttribute("src");
                     if (currentSrc) {
@@ -508,6 +610,13 @@
                     }
                 });
             });
+        });
+
+        window.addEventListener("pagehide", () => {
+            if (salidaActivaUrl) {
+                notificarSalida(salidaActivaUrl);
+                salidaActivaUrl = null;
+            }
         });
     })();
 </script>
