@@ -1,12 +1,15 @@
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth.signals import user_logged_out
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Count, F, Prefetch
+from django.dispatch import receiver
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.timezone import localtime
 from django.views.decorators.http import require_POST
 
 from .decorators import obtener_profesor_activo, profesor_requerido
@@ -19,7 +22,7 @@ from .forms import (
 )
 from .models import AvisoCurso, Curso, Estudiante, Horario, Inscripcion
 
-PRESENCIA_TTL_SEGUNDOS = 65
+PRESENCIA_TTL_SEGUNDOS = 30
 
 
 def _clave_presencia(curso_id, estudiante_id):
@@ -35,6 +38,22 @@ def _obtener_estudiante(user):
             defaults={"carnet": f"E-{user.id:04d}", "carrera": "Informática"},
         )
         return estudiante
+
+
+@receiver(user_logged_out)
+def limpiar_presencia_al_salir(sender, request, user, **kwargs):
+    """Elimina de inmediato la presencia en caché cuando el estudiante cierra sesión."""
+    if not user or not user.is_authenticated:
+        return
+    try:
+        estudiante = user.estudiante
+    except Estudiante.DoesNotExist:
+        return
+
+    cursos_ids = Inscripcion.objects.filter(estudiante=estudiante).values_list("curso_id", flat=True)
+    claves = [_clave_presencia(cid, estudiante.id) for cid in cursos_ids]
+    if claves:
+        cache.delete_many(claves)
 
 
 def registro(request):
@@ -257,6 +276,30 @@ def aula_latido(request, curso_id):
         return JsonResponse({"ok": False}, status=403)
 
     cache.set(_clave_presencia(curso_id, estudiante.id), True, timeout=PRESENCIA_TTL_SEGUNDOS)
+
+    avisos_qs = (
+        AvisoCurso.objects.filter(curso_id=curso_id)
+        .select_related("profesor")
+        .order_by("-creado_en")[:10]
+    )
+    avisos_data = [
+        {
+            "id": a.id,
+            "mensaje": a.mensaje,
+            "profesor": a.profesor.nombre if a.profesor else "Profesor",
+            "fecha": localtime(a.creado_en).strftime("%d/%m/%Y %H:%M") if a.creado_en else "",
+        }
+        for a in avisos_qs
+    ]
+
+    return JsonResponse({"ok": True, "avisos": avisos_data})
+
+
+@login_required
+@require_POST
+def aula_salir(request, curso_id):
+    estudiante = _obtener_estudiante(request.user)
+    cache.delete(_clave_presencia(curso_id, estudiante.id))
     return JsonResponse({"ok": True})
 
 
@@ -458,3 +501,24 @@ def profesor_inscritos(request, curso_id):
             "es_profesor_activo": True,
         },
     )
+
+
+@profesor_requerido
+def profesor_presencia_json(request, curso_id):
+    profesor = request.profesor_actual
+    curso = get_object_or_404(Curso, id=curso_id, profesor=profesor)
+    inscripciones = list(
+        Inscripcion.objects.filter(curso=curso).values_list("id", "estudiante_id")
+    )
+    claves = [_clave_presencia(curso.id, est_id) for _, est_id in inscripciones]
+    estados_cache = cache.get_many(claves) if claves else {}
+
+    estados = {}
+    conectados_count = 0
+    for ins_id, est_id in inscripciones:
+        en_linea = bool(estados_cache.get(_clave_presencia(curso.id, est_id), False))
+        if en_linea:
+            conectados_count += 1
+        estados[str(ins_id)] = en_linea
+
+    return JsonResponse({"conectados_count": conectados_count, "estados": estados})
