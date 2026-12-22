@@ -9,7 +9,7 @@
             <span class="dc-kicker-dark">Aula virtual y asistencia</span>
             <h1 class="h4 fw-bold text-dark mb-0">{{ curso.nombre }}</h1>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex align-items-center gap-2">
             <a href="{% url 'profesor_horarios' curso.id %}" class="btn btn-dc-outline btn-sm px-3">Horarios</a>
             <a href="{% url 'profesor_panel' %}" class="btn btn-dc-outline btn-sm px-3">← Panel profesor</a>
         </div>
@@ -36,8 +36,9 @@
             <div class="dc-panel p-3 p-sm-4">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <h2 class="h5 fw-bold text-dark mb-0">Estudiantes inscritos ({{ lista_alumnos|length }})</h2>
-                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2">
-                        <span class="dc-dot-online me-1"></span> {{ conectados_count }} en el aula virtual
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 d-inline-flex align-items-center gap-1">
+                        <span class="dc-dot-online"></span>
+                        <span id="contador-conectados">{{ conectados_count }}</span> en el aula virtual
                     </span>
                 </div>
 
@@ -56,11 +57,11 @@
                                     <tr>
                                         <td>
                                             {% if item.en_linea %}
-                                                <span class="d-inline-flex align-items-center gap-2 text-success fw-semibold">
+                                                <span data-estado-ins="{{ item.inscripcion.id }}" class="d-inline-flex align-items-center gap-2 text-success fw-semibold">
                                                     <span class="dc-dot-online" title="Conectado al aula virtual"></span> En línea
                                                 </span>
                                             {% else %}
-                                                <span class="d-inline-flex align-items-center gap-2 text-muted">
+                                                <span data-estado-ins="{{ item.inscripcion.id }}" class="d-inline-flex align-items-center gap-2 text-muted">
                                                     <span class="dc-dot-offline" title="Desconectado"></span> Offline
                                                 </span>
                                             {% endif %}
@@ -129,4 +130,39 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const urlPresencia = "{% url 'profesor_presencia_json' curso.id %}";
+        const contadorEl = document.getElementById("contador-conectados");
+
+        async function actualizarPresencia() {
+            try {
+                const res = await fetch(urlPresencia, { credentials: "same-origin" });
+                if (!res.ok) return;
+                const data = await res.json();
+
+                if (contadorEl && typeof data.conectados_count === "number") {
+                    contadorEl.textContent = data.conectados_count;
+                }
+
+                Object.entries(data.estados || {}).forEach(([insId, enLinea]) => {
+                    const badge = document.querySelector(`[data-estado-ins="${insId}"]`);
+                    if (!badge) return;
+                    if (enLinea) {
+                        badge.className = "d-inline-flex align-items-center gap-2 text-success fw-semibold";
+                        badge.innerHTML = `<span class="dc-dot-online" title="Conectado al aula virtual"></span> En línea`;
+                    } else {
+                        badge.className = "d-inline-flex align-items-center gap-2 text-muted";
+                        badge.innerHTML = `<span class="dc-dot-offline" title="Desconectado"></span> Offline`;
+                    }
+                });
+            } catch (_) {}
+        }
+
+        setInterval(actualizarPresencia, 10000);
+    })();
+</script>
 {% endblock %}
