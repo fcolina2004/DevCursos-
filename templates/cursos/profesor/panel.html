@@ -1,1 +1,64 @@
+{% extends 'cursos/base.html' %}
 
+{% block title %}Panel de Profesor | DevCursos{% endblock %}
+
+{% block content %}
+<div class="bg-white border-bottom">
+    <div class="container-fluid px-3 px-lg-5 py-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <span class="dc-kicker-dark">Espacio docente</span>
+            <h1 class="h3 fw-bold text-dark mb-0">Panel de {{ profesor.nombre }}</h1>
+            <p class="small text-secondary mb-0">{{ profesor.especialidad }}</p>
+        </div>
+        <a href="{% url 'profesor_curso_crear' %}" class="btn btn-dc-primary px-4 align-self-start align-self-md-center">+ Nueva materia</a>
+    </div>
+</div>
+
+<div class="container-fluid px-3 px-lg-5 py-4 py-lg-5">
+    {% if mensaje %}
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+            {{ mensaje }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    {% endif %}
+    {% if error %}
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+            {{ error }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    {% endif %}
+
+    <div class="row g-3 g-md-4">
+        {% for curso in cursos %}
+            <div class="col-12 col-md-6 col-xl-4">
+                <article class="dc-panel p-3 p-sm-4 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h2 class="h5 fw-bold text-dark mb-0">{{ curso.nombre }}</h2>
+                        <span class="badge bg-dark text-white">{{ curso.cupos_disponibles }} cupos</span>
+                    </div>
+                    <p class="small text-secondary mb-3 flex-grow-1">{{ curso.descripcion|truncatewords:22 }}</p>
+
+                    <div class="d-flex gap-3 small text-secondary border-top border-bottom py-2 mb-3">
+                        <span><strong class="text-dark">{{ curso.total_inscritos }}</strong> inscritos</span>
+                        <span><strong class="text-dark">{{ curso.total_horarios }}</strong> horarios</span>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'profesor_inscritos' curso.id %}" class="btn btn-dc-primary btn-sm flex-grow-1">Inscritos y avisos</a>
+                        <a href="{% url 'profesor_horarios' curso.id %}" class="btn btn-dc-outline btn-sm">Horarios</a>
+                        <a href="{% url 'profesor_curso_editar' curso.id %}" class="btn btn-dc-outline btn-sm">Editar</a>
+                    </div>
+                </article>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="dc-panel p-5 text-center">
+                    <h2 class="h5 fw-bold text-dark mb-2">Aún no tienes materias asignadas</h2>
+                    <p class="small text-secondary mb-3">Crea tu primer curso para configurar horarios, cupos y aula virtual.</p>
+                    <a href="{% url 'profesor_curso_crear' %}" class="btn btn-dc-primary px-4">Crear mi primera materia</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
