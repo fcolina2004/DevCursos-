@@ -43,10 +43,10 @@
                         <span><strong class="text-dark">{{ curso.total_horarios }}</strong> horarios</span>
                     </div>
 
-                    <div class="d-flex flex-wrap gap-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
                         <a href="{% url 'profesor_inscritos' curso.id %}" class="btn btn-dc-primary btn-sm flex-grow-1">Inscritos y avisos</a>
-                        <a href="{% url 'profesor_horarios' curso.id %}" class="btn btn-dc-outline btn-sm">Horarios</a>
-                        <a href="{% url 'profesor_curso_editar' curso.id %}" class="btn btn-dc-outline btn-sm">Editar</a>
+                        <a href="{% url 'profesor_horarios' curso.id %}" class="btn btn-dc-outline btn-sm px-3">Horarios</a>
+                        <a href="{% url 'profesor_curso_editar' curso.id %}" class="btn btn-dc-outline btn-sm px-3">Editar</a>
                     </div>
                 </article>
             </div>
