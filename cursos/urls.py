@@ -24,4 +24,5 @@ urlpatterns = [
     path("profesor/cursos/<int:curso_id>/horarios/", views.profesor_horarios, name="profesor_horarios"),
     path("profesor/cursos/<int:curso_id>/inscritos/", views.profesor_inscritos, name="profesor_inscritos"),
     path("profesor/cursos/<int:curso_id>/presencia/", views.profesor_presencia_json, name="profesor_presencia_json"),
+    path("profesor/cursos/<int:curso_id>/toggle-aula/", views.profesor_toggle_aula, name="profesor_toggle_aula"),
 ]
