@@ -4,7 +4,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("cursos", "AQUI_EL_NOMBRE_DEL_0007_SIN_PY"),
+        ("cursos", "/0007_alter_curso_video_youtube"),
     ]
 
     operations = [
