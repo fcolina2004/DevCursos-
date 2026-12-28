@@ -25,16 +25,33 @@
             {% csrf_token %}
 
             {% for field in form %}
-                <div class="mb-3">
-                    <label for="{{ field.id_for_label }}" class="form-label small fw-semibold text-dark">{{ field.label }}</label>
-                    {{ field }}
-                    {% if field.help_text %}
-                        <div class="form-text small text-muted">{{ field.help_text }}</div>
-                    {% endif %}
-                    {% if field.errors %}
-                        <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
-                    {% endif %}
-                </div>
+                {% if field.name == 'aula_visible' %}
+                    <div class="p-3 bg-light border rounded-2 mb-3">
+                        <div class="form-check form-switch m-0">
+                            {{ field }}
+                            <label for="{{ field.id_for_label }}" class="form-check-label small fw-semibold text-dark">
+                                {{ field.label }}
+                            </label>
+                        </div>
+                        {% if field.help_text %}
+                            <div class="form-text small text-muted mt-1">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% if field.errors %}
+                            <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label small fw-semibold text-dark">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <div class="form-text small text-muted">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% if field.errors %}
+                            <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                {% endif %}
             {% endfor %}
 
             <div class="d-flex flex-wrap gap-2 mt-4">
