@@ -44,6 +44,11 @@ class Curso(models.Model):
     )
 
     # Campos para el aula virtual
+    aula_visible = models.BooleanField(
+        default=True,
+        verbose_name="Aula virtual visible",
+        help_text="Si está desactivado, los estudiantes verán 'Contenido disponible próximamente'.",
+    )
     link_meet = models.URLField(
         blank=True,
         null=True,
