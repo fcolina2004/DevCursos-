@@ -269,8 +269,6 @@ def perfil(request):
 def aula_latido(request, curso_id):
     estudiante = _obtener_estudiante(request.user)
     curso = get_object_or_404(Curso, id=curso_id)
-    if not curso.aula_visible:
-        return JsonResponse({"ok": False, "aula_visible": False}, status=403)
 
     esta_inscrito = Inscripcion.objects.filter(
         estudiante=estudiante,
@@ -278,6 +276,10 @@ def aula_latido(request, curso_id):
     ).exists()
     if not esta_inscrito:
         return JsonResponse({"ok": False}, status=403)
+
+    if not curso.aula_visible:
+        cache.delete(_clave_presencia(curso_id, estudiante.id))
+        return JsonResponse({"ok": True, "aula_visible": False})
 
     cache.set(_clave_presencia(curso_id, estudiante.id), True, timeout=PRESENCIA_TTL_SEGUNDOS)
 
@@ -296,7 +298,20 @@ def aula_latido(request, curso_id):
         for a in avisos_qs
     ]
 
-    return JsonResponse({"ok": True, "avisos": avisos_data})
+    return JsonResponse(
+        {
+            "ok": True,
+            "aula_visible": True,
+            "avisos": avisos_data,
+            "contenido": {
+                "descripcion": curso.descripcion,
+                "proposito": curso.proposito or "",
+                "link_meet": curso.link_meet or "",
+                "contenido_bibliografico": curso.contenido_bibliografico or "",
+                "video_youtube": curso.video_youtube or "",
+            },
+        }
+    )
 
 
 @login_required
