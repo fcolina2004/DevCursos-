@@ -268,9 +268,13 @@ def perfil(request):
 @require_POST
 def aula_latido(request, curso_id):
     estudiante = _obtener_estudiante(request.user)
+    curso = get_object_or_404(Curso, id=curso_id)
+    if not curso.aula_visible:
+        return JsonResponse({"ok": False, "aula_visible": False}, status=403)
+
     esta_inscrito = Inscripcion.objects.filter(
         estudiante=estudiante,
-        curso_id=curso_id,
+        curso=curso,
     ).exists()
     if not esta_inscrito:
         return JsonResponse({"ok": False}, status=403)
@@ -522,3 +526,15 @@ def profesor_presencia_json(request, curso_id):
         estados[str(ins_id)] = en_linea
 
     return JsonResponse({"conectados_count": conectados_count, "estados": estados})
+
+
+@profesor_requerido
+@require_POST
+def profesor_toggle_aula(request, curso_id):
+    profesor = request.profesor_actual
+    curso = get_object_or_404(Curso, id=curso_id, profesor=profesor)
+    curso.aula_visible = not curso.aula_visible
+    curso.save(update_fields=["aula_visible"])
+    estado = "visible" if curso.aula_visible else "oculta"
+    request.session["mensaje_exito"] = f"El aula virtual de '{curso.nombre}' ahora está {estado}."
+    return redirect("profesor_panel")
