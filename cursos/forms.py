@@ -142,6 +142,7 @@ class CursoProfesorForm(forms.ModelForm):
             "proposito",
             "cupos_disponibles",
             "imagen",
+            "aula_visible",
             "link_meet",
             "contenido_bibliografico",
             "video_youtube",
@@ -154,6 +155,7 @@ class CursoProfesorForm(forms.ModelForm):
             "imagen": forms.URLInput(
                 attrs={"class": "dc-form-control", "placeholder": "https://images.unsplash.com/..."}
             ),
+            "aula_visible": forms.CheckboxInput(attrs={"class": "form-check-input"}),
             "link_meet": forms.URLInput(
                 attrs={"class": "dc-form-control", "placeholder": "https://meet.google.com/..."}
             ),
