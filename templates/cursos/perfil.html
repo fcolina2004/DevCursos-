@@ -2,6 +2,47 @@
 
 {% block title %}Mi perfil | DevCursos{% endblock %}
 
+{% block extra_css %}
+<style>
+    .dc-pw-wrap {
+        position: relative;
+    }
+    .dc-pw-wrap input {
+        padding-right: 2.75rem !important;
+    }
+    .dc-pw-toggle {
+        position: absolute;
+        top: 50%;
+        right: 0.5rem;
+        transform: translateY(-50%);
+        border: 0;
+        background: transparent;
+        color: #64748b;
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        cursor: pointer;
+        padding: 0;
+    }
+    .dc-pw-toggle:hover {
+        color: #0f172a;
+        background-color: rgba(15, 23, 42, 0.06);
+    }
+    .dc-pw-toggle .dc-icon-hide {
+        display: none;
+    }
+    .dc-pw-toggle[aria-pressed="true"] .dc-icon-show {
+        display: none;
+    }
+    .dc-pw-toggle[aria-pressed="true"] .dc-icon-hide {
+        display: inline;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="bg-white border-bottom">
     <div class="container-fluid px-3 px-lg-5 py-4 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
@@ -106,7 +147,20 @@
 
                     <div class="mb-3">
                         <label for="{{ password_form.old_password.id_for_label }}" class="form-label small fw-semibold text-dark">Contraseña actual</label>
-                        {{ password_form.old_password }}
+                        <div class="dc-pw-wrap">
+                            {{ password_form.old_password }}
+                            <button type="button" class="dc-pw-toggle" aria-label="Mostrar contraseña" aria-pressed="false">
+                                <svg class="dc-icon-show" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <svg class="dc-icon-hide" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                </svg>
+                            </button>
+                        </div>
                         {% if password_form.old_password.errors %}
                             <div class="text-danger small mt-1">{{ password_form.old_password.errors|striptags }}</div>
                         {% endif %}
@@ -114,7 +168,20 @@
 
                     <div class="mb-3">
                         <label for="{{ password_form.new_password1.id_for_label }}" class="form-label small fw-semibold text-dark">Nueva contraseña</label>
-                        {{ password_form.new_password1 }}
+                        <div class="dc-pw-wrap">
+                            {{ password_form.new_password1 }}
+                            <button type="button" class="dc-pw-toggle" aria-label="Mostrar contraseña" aria-pressed="false">
+                                <svg class="dc-icon-show" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <svg class="dc-icon-hide" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                </svg>
+                            </button>
+                        </div>
                         {% if password_form.new_password1.errors %}
                             <div class="text-danger small mt-1">{{ password_form.new_password1.errors|striptags }}</div>
                         {% endif %}
@@ -122,7 +189,20 @@
 
                     <div class="mb-4">
                         <label for="{{ password_form.new_password2.id_for_label }}" class="form-label small fw-semibold text-dark">Confirmar nueva contraseña</label>
-                        {{ password_form.new_password2 }}
+                        <div class="dc-pw-wrap">
+                            {{ password_form.new_password2 }}
+                            <button type="button" class="dc-pw-toggle" aria-label="Mostrar contraseña" aria-pressed="false">
+                                <svg class="dc-icon-show" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <svg class="dc-icon-hide" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                </svg>
+                            </button>
+                        </div>
                         {% if password_form.new_password2.errors %}
                             <div class="text-danger small mt-1">{{ password_form.new_password2.errors|striptags }}</div>
                         {% endif %}
@@ -134,4 +214,22 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        document.querySelectorAll(".dc-pw-toggle").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const wrap = btn.closest(".dc-pw-wrap");
+                const input = wrap ? wrap.querySelector("input") : null;
+                if (!input) return;
+                const showing = input.type === "text";
+                input.type = showing ? "password" : "text";
+                btn.setAttribute("aria-pressed", String(!showing));
+                btn.setAttribute("aria-label", showing ? "Mostrar contraseña" : "Ocultar contraseña");
+            });
+        });
+    })();
+</script>
 {% endblock %}
