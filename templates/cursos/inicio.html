@@ -80,6 +80,71 @@
         margin-right: auto;
         padding: 0.5rem;
     }
+
+    /* Estado bloqueado del aula (blur seguro sin contenido real) */
+    .dc-aula-locked {
+        position: relative;
+        min-height: 280px;
+        border-radius: 10px;
+        overflow: hidden;
+        background-color: #f8fafc;
+        border: 1px solid var(--dc-border);
+    }
+
+    .dc-aula-skeleton {
+        padding: 1.5rem;
+        filter: blur(6px);
+        opacity: 0.55;
+        user-select: none;
+        pointer-events: none;
+    }
+
+    .dc-skel-bar {
+        background-color: #cbd5e1;
+        border-radius: 6px;
+        height: 14px;
+        margin-bottom: 0.85rem;
+    }
+
+    .dc-skel-box {
+        background-color: #e2e8f0;
+        border-radius: 10px;
+        height: 90px;
+        margin-bottom: 1rem;
+    }
+
+    .dc-aula-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 1.5rem;
+        background: rgba(248, 250, 252, 0.55);
+    }
+
+    .dc-lock-card {
+        background: #ffffff;
+        border: 1px solid var(--dc-border);
+        border-radius: 14px;
+        padding: 1.5rem 2rem;
+        max-width: 360px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .dc-lock-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background-color: #f1f5f9;
+        color: #0f172a;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.85rem;
+    }
 </style>
 {% endblock %}
 
@@ -287,72 +352,105 @@
                             </div>
 
                             <!-- Modal del Aula Virtual -->
-                            <div class="modal fade dc-aula-modal" id="aulaModal{{ curso.id }}" data-curso-id="{{ curso.id }}" data-latido-url="{% url 'aula_latido' curso.id %}" data-salir-url="{% url 'aula_salir' curso.id %}" tabindex="-1" aria-labelledby="aulaModalLabel{{ curso.id }}" aria-hidden="true">
+                            <div class="modal fade dc-aula-modal" id="aulaModal{{ curso.id }}" data-curso-id="{{ curso.id }}" data-aula-visible="{{ curso.aula_visible|yesno:'true,false' }}" data-latido-url="{% url 'aula_latido' curso.id %}" data-salir-url="{% url 'aula_salir' curso.id %}" tabindex="-1" aria-labelledby="aulaModalLabel{{ curso.id }}" aria-hidden="true">
                                 <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
                                     <div class="modal-content border-0 shadow rounded-3 overflow-hidden">
                                         <div class="modal-header text-white" style="background-color: var(--dc-ink);">
                                             <div class="d-flex align-items-center gap-2 flex-wrap">
                                                 <h5 class="modal-title fw-bold fs-6 fs-sm-5 text-break mb-0" id="aulaModalLabel{{ curso.id }}">Aula virtual · {{ curso.nombre }}</h5>
-                                                <span class="badge bg-success bg-opacity-25 text-white border border-success border-opacity-50 d-inline-flex align-items-center gap-1" style="font-size: 0.7rem;">
-                                                    <span class="dc-dot-online" style="width:7px;height:7px;"></span> En vivo
-                                                </span>
+                                                {% if curso.aula_visible %}
+                                                    <span class="badge bg-success bg-opacity-25 text-white border border-success border-opacity-50 d-inline-flex align-items-center gap-1" style="font-size: 0.7rem;">
+                                                        <span class="dc-dot-online" style="width:7px;height:7px;"></span> En vivo
+                                                    </span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary bg-opacity-50 text-white border border-light border-opacity-25" style="font-size: 0.7rem;">
+                                                        En preparación
+                                                    </span>
+                                                {% endif %}
                                             </div>
                                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                                         </div>
                                         <div class="modal-body p-3 p-sm-4">
-                                            <p class="small text-secondary mb-2"><strong class="text-dark">Descripción:</strong> {{ curso.descripcion }}</p>
-                                            {% if curso.proposito %}
-                                                <p class="small text-secondary mb-3"><strong class="text-dark">Propósito:</strong> {{ curso.proposito }}</p>
-                                            {% endif %}
-                                            <hr>
-
-                                            <div class="p-3 rounded-2 border d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4" style="background-color: var(--dc-accent-soft); border-color: #99f6e4 !important;">
-                                                <div>
-                                                    <h6 class="fw-bold text-dark mb-1">Sesión de clase en vivo</h6>
-                                                    <p class="small text-secondary mb-0">Conéctate a la sala oficial de Google Meet.</p>
-                                                </div>
-                                                {% if curso.link_meet %}
-                                                    <a href="{{ curso.link_meet }}" target="_blank" rel="noopener noreferrer" class="btn btn-dc-primary btn-sm px-3">Unirse a Meet</a>
-                                                {% else %}
-                                                    <span class="badge text-bg-secondary align-self-start align-self-sm-center">Sala aún no asignada</span>
+                                            {% if curso.aula_visible %}
+                                                <p class="small text-secondary mb-2"><strong class="text-dark">Descripción:</strong> {{ curso.descripcion }}</p>
+                                                {% if curso.proposito %}
+                                                    <p class="small text-secondary mb-3"><strong class="text-dark">Propósito:</strong> {{ curso.proposito }}</p>
                                                 {% endif %}
-                                            </div>
+                                                <hr>
 
-                                            <!-- Avisos del profesor (actualización en vivo) -->
-                                            <h6 class="fw-bold text-dark mb-2">Avisos del profesor</h6>
-                                            <div data-avisos-lista="{{ curso.id }}" class="d-flex flex-column gap-2 mb-4">
-                                                {% for aviso in curso.avisos.all|slice:":10" %}
-                                                    <div class="dc-aviso-box" data-aviso-id="{{ aviso.id }}">
-                                                        <div class="small text-dark">{{ aviso.mensaje }}</div>
-                                                        <div class="text-muted mt-1" style="font-size: 0.74rem;">
-                                                            {{ aviso.profesor.nombre }} · {{ aviso.creado_en|date:"d/m/Y H:i" }}
+                                                <div class="p-3 rounded-2 border d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4" style="background-color: var(--dc-accent-soft); border-color: #99f6e4 !important;">
+                                                    <div>
+                                                        <h6 class="fw-bold text-dark mb-1">Sesión de clase en vivo</h6>
+                                                        <p class="small text-secondary mb-0">Conéctate a la sala oficial de Google Meet.</p>
+                                                    </div>
+                                                    {% if curso.link_meet %}
+                                                        <a href="{{ curso.link_meet }}" target="_blank" rel="noopener noreferrer" class="btn btn-dc-primary btn-sm px-3">Unirse a Meet</a>
+                                                    {% else %}
+                                                        <span class="badge text-bg-secondary align-self-start align-self-sm-center">Sala aún no asignada</span>
+                                                    {% endif %}
+                                                </div>
+
+                                                <!-- Avisos del profesor (actualización en vivo) -->
+                                                <h6 class="fw-bold text-dark mb-2">Avisos del profesor</h6>
+                                                <div data-avisos-lista="{{ curso.id }}" class="d-flex flex-column gap-2 mb-4">
+                                                    {% for aviso in curso.avisos.all|slice:":10" %}
+                                                        <div class="dc-aviso-box" data-aviso-id="{{ aviso.id }}">
+                                                            <div class="small text-dark">{{ aviso.mensaje }}</div>
+                                                            <div class="text-muted mt-1" style="font-size: 0.74rem;">
+                                                                {{ aviso.profesor.nombre }} · {{ aviso.creado_en|date:"d/m/Y H:i" }}
+                                                            </div>
+                                                        </div>
+                                                    {% empty %}
+                                                        <p class="small text-secondary fst-italic mb-0">El profesor aún no ha publicado avisos.</p>
+                                                    {% endfor %}
+                                                </div>
+
+                                                <h6 class="fw-bold text-dark mb-2">Contenido bibliográfico</h6>
+                                                {% if curso.contenido_bibliografico %}
+                                                    <div class="p-3 border rounded-2 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+                                                        <div>
+                                                            <div class="fw-semibold small text-dark">Documentación y enlace de referencia</div>
+                                                            <div class="small text-secondary">Guía oficial o material complementario de la unidad.</div>
+                                                        </div>
+                                                        <a href="{{ curso.contenido_bibliografico }}" target="_blank" rel="noopener noreferrer" class="btn btn-dc-outline btn-sm px-3">Abrir recurso</a>
+                                                    </div>
+                                                {% else %}
+                                                    <p class="small text-secondary fst-italic mb-4">No hay contenido bibliográfico cargado todavía.</p>
+                                                {% endif %}
+
+                                                <h6 class="fw-bold text-dark mb-2">Clases grabadas</h6>
+                                                {% if curso.video_youtube %}
+                                                    <div class="ratio ratio-16x9 rounded-2 overflow-hidden border bg-dark dc-video-frame">
+                                                        {{ curso.video_youtube|safe }}
+                                                    </div>
+                                                {% else %}
+                                                    <p class="small text-secondary fst-italic mb-0">No hay clases grabadas disponibles.</p>
+                                                {% endif %}
+                                            {% else %}
+                                                <div class="dc-aula-locked">
+                                                    <div class="dc-aula-skeleton" aria-hidden="true">
+                                                        <div class="dc-skel-bar" style="width: 65%;"></div>
+                                                        <div class="dc-skel-bar" style="width: 45%;"></div>
+                                                        <div class="dc-skel-box"></div>
+                                                        <div class="dc-skel-bar" style="width: 80%;"></div>
+                                                        <div class="dc-skel-bar" style="width: 55%;"></div>
+                                                        <div class="dc-skel-box" style="height: 110px;"></div>
+                                                    </div>
+                                                    <div class="dc-aula-overlay">
+                                                        <div class="dc-lock-card">
+                                                            <div class="dc-lock-icon">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                                                </svg>
+                                                            </div>
+                                                            <h6 class="fw-bold text-dark mb-1">Contenido disponible próximamente</h6>
+                                                            <p class="small text-secondary mb-0">
+                                                                El profesor está preparando los recursos de esta aula. Tu inscripción y horario siguen activos.
+                                                            </p>
                                                         </div>
                                                     </div>
-                                                {% empty %}
-                                                    <p class="small text-secondary fst-italic mb-0">El profesor aún no ha publicado avisos.</p>
-                                                {% endfor %}
-                                            </div>
-
-                                            <h6 class="fw-bold text-dark mb-2">Contenido bibliográfico</h6>
-                                            {% if curso.contenido_bibliografico %}
-                                                <div class="p-3 border rounded-2 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
-                                                    <div>
-                                                        <div class="fw-semibold small text-dark">Documentación y enlace de referencia</div>
-                                                        <div class="small text-secondary">Guía oficial o material complementario de la unidad.</div>
-                                                    </div>
-                                                    <a href="{{ curso.contenido_bibliografico }}" target="_blank" rel="noopener noreferrer" class="btn btn-dc-outline btn-sm px-3">Abrir recurso</a>
                                                 </div>
-                                            {% else %}
-                                                <p class="small text-secondary fst-italic mb-4">No hay contenido bibliográfico cargado todavía.</p>
-                                            {% endif %}
-
-                                            <h6 class="fw-bold text-dark mb-2">Clases grabadas</h6>
-                                            {% if curso.video_youtube %}
-                                                <div class="ratio ratio-16x9 rounded-2 overflow-hidden border bg-dark dc-video-frame">
-                                                    {{ curso.video_youtube|safe }}
-                                                </div>
-                                            {% else %}
-                                                <p class="small text-secondary fst-italic mb-0">No hay clases grabadas disponibles.</p>
                                             {% endif %}
                                         </div>
                                         <div class="modal-footer bg-light">
@@ -524,17 +622,16 @@
             const idsPrevios = new Set(
                 Array.from(contenedor.querySelectorAll("[data-aviso-id]")).map((el) => el.dataset.avisoId)
             );
-            const yaInicializado = cursoId in firmasAvisos;
             firmasAvisos[cursoId] = nuevaFirma;
 
             if (!avisos.length) {
-                contenedor.innerHTML = `<p class="small text-secondary fst-italic mb-0">El profesor aún no ha publicado avisos.</p>`;
+                contenedor.innerHTML = '<p class="small text-secondary fst-italic mb-0">El profesor aún no ha publicado avisos.</p>';
                 return;
             }
 
             contenedor.innerHTML = avisos
                 .map((a) => {
-                    const esNuevo = yaInicializado && !idsPrevios.has(String(a.id));
+                    const esNuevo = idsPrevios.size > 0 && !idsPrevios.has(String(a.id));
                     return `
                         <div class="dc-aviso-box ${esNuevo ? "dc-aviso-nuevo" : ""}" data-aviso-id="${a.id}">
                             <div class="small text-dark">${escaparHtml(a.mensaje)}</div>
@@ -549,32 +646,32 @@
 
         const notificarSalida = (url) => {
             if (!url) return;
-            const formData = new FormData();
-            formData.append("csrfmiddlewaretoken", getCookie("csrftoken"));
+            const csrf = getCookie("csrftoken");
             if (navigator.sendBeacon) {
+                const formData = new FormData();
+                formData.append("csrfmiddlewaretoken", csrf);
                 navigator.sendBeacon(url, formData);
             } else {
                 fetch(url, {
                     method: "POST",
-                    body: formData,
+                    headers: { "X-CSRFToken": csrf },
                     keepalive: true,
-                    credentials: "same-origin",
                 }).catch(() => {});
             }
         };
 
         document.querySelectorAll(".dc-aula-modal").forEach((modalEl) => {
-            let heartbeatTimer = null;
             const cursoId = modalEl.dataset.cursoId;
+            const aulaVisible = modalEl.dataset.aulaVisible === "true";
             const latidoUrl = modalEl.dataset.latidoUrl;
             const salirUrl = modalEl.dataset.salirUrl;
+            let intervalo = null;
 
             const enviarLatido = () => {
-                if (!latidoUrl) return;
+                if (!aulaVisible || !latidoUrl) return;
                 fetch(latidoUrl, {
                     method: "POST",
                     headers: { "X-CSRFToken": getCookie("csrftoken") },
-                    credentials: "same-origin",
                 })
                     .then((res) => (res.ok ? res.json() : null))
                     .then((data) => {
@@ -585,29 +682,26 @@
                     .catch(() => {});
             };
 
-            modalEl.addEventListener("show.bs.modal", () => {
+            modalEl.addEventListener("shown.bs.modal", () => {
+                if (!aulaVisible) return;
                 salidaActivaUrl = salirUrl;
-                modalEl.querySelectorAll("iframe[data-src]").forEach((iframe) => {
-                    iframe.setAttribute("src", iframe.getAttribute("data-src"));
-                });
                 enviarLatido();
-                clearInterval(heartbeatTimer);
-                heartbeatTimer = setInterval(enviarLatido, 8000);
+                intervalo = setInterval(enviarLatido, 8000);
             });
 
             modalEl.addEventListener("hidden.bs.modal", () => {
-                if (heartbeatTimer) {
-                    clearInterval(heartbeatTimer);
-                    heartbeatTimer = null;
+                if (intervalo) {
+                    clearInterval(intervalo);
+                    intervalo = null;
                 }
-                notificarSalida(salirUrl);
-                salidaActivaUrl = null;
+                if (aulaVisible) {
+                    notificarSalida(salirUrl);
+                    if (salidaActivaUrl === salirUrl) salidaActivaUrl = null;
+                }
+                // Detener reproducción de YouTube al cerrar el modal
                 modalEl.querySelectorAll("iframe").forEach((iframe) => {
-                    const currentSrc = iframe.getAttribute("src");
-                    if (currentSrc) {
-                        iframe.setAttribute("data-src", currentSrc);
-                        iframe.setAttribute("src", "");
-                    }
+                    const src = iframe.src;
+                    iframe.src = src;
                 });
             });
         });
