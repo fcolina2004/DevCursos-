@@ -1,235 +1,278 @@
-{% extends 'base.html' %}
-
-{% block title %}Mi perfil | DevCursos{% endblock %}
+{% extends "base.html" %}
+{% block title %}Mi perfil · DevCursos{% endblock %}
 
 {% block extra_css %}
 <style>
-    .dc-pw-wrap {
-        position: relative;
-    }
-    .dc-pw-wrap input {
-        padding-right: 2.75rem !important;
-    }
-    .dc-pw-toggle {
-        position: absolute;
-        top: 50%;
-        right: 0.5rem;
-        transform: translateY(-50%);
-        border: 0;
-        background: transparent;
-        color: #64748b;
-        width: 34px;
-        height: 34px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 6px;
-        cursor: pointer;
-        padding: 0;
-    }
-    .dc-pw-toggle:hover {
-        color: #0f172a;
-        background-color: rgba(15, 23, 42, 0.06);
-    }
-    .dc-pw-toggle .dc-icon-hide {
-        display: none;
-    }
-    .dc-pw-toggle[aria-pressed="true"] .dc-icon-show {
-        display: none;
-    }
-    .dc-pw-toggle[aria-pressed="true"] .dc-icon-hide {
-        display: inline;
-    }
+  .dc-profile-header {
+    background: var(--dc-surface);
+    border-bottom: 1px solid var(--dc-border);
+    padding: 2rem 0 1.85rem;
+  }
+
+  .dc-profile-avatar-lg {
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    background: linear-gradient(135deg, var(--dc-accent), var(--dc-lavender));
+    color: #FFFFFF;
+    font-size: 2rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: 0 0 0 4px var(--dc-accent-soft), var(--dc-shadow-md);
+  }
+
+  .dc-profile-avatar-lg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .dc-profile-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--dc-border);
+    font-size: 0.87rem;
+  }
+
+  .dc-field-error {
+    color: var(--dc-danger-ink);
+    font-size: 0.8rem;
+    margin-top: 0.3rem;
+  }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="bg-white border-bottom">
-    <div class="container-fluid px-3 px-lg-5 py-4 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
-        <div class="d-flex align-items-center gap-3">
+<section class="dc-profile-header">
+  <div class="container">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <span class="dc-pill dc-pill-indigo mb-2">Cuenta personal</span>
+        <h1 class="fw-bold mb-1" style="font-size: clamp(1.6rem, 2.6vw, 2.1rem); letter-spacing: -0.03em;">
+          Mi perfil
+        </h1>
+        <p class="mb-0" style="color: var(--dc-muted); font-size: 0.93rem;">
+          Administra tu información académica, foto de avatar y seguridad de acceso.
+        </p>
+      </div>
+      <a href="{% url 'inicio' %}" class="dc-btn dc-btn-outline dc-btn-sm">
+        ← Volver a mis cursos
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4 align-items-start">
+      <!-- Columna izquierda: Tarjeta de identidad circular -->
+      <div class="col-lg-4 dc-reveal">
+        <div class="dc-surface-card p-4 text-center">
+          <div class="dc-profile-avatar-lg" id="dcAvatarPreview" data-initials="{{ estudiante.iniciales }}">
             {% if estudiante.foto_url %}
-                <img src="{{ estudiante.foto_url }}" alt="Avatar de {{ user.username }}" class="dc-avatar dc-avatar-lg">
+              <img src="{{ estudiante.foto_url }}" alt="Foto de perfil de {{ user.username }}">
             {% else %}
-                <div class="dc-avatar dc-avatar-lg" aria-hidden="true">{{ estudiante.iniciales }}</div>
+              {{ estudiante.iniciales }}
             {% endif %}
+          </div>
+
+          <h2 class="fw-bold mb-0" style="font-size: 1.25rem; letter-spacing: -0.02em;">
+            {{ user.get_full_name|default:user.username }}
+          </h2>
+          <div class="dc-mono mb-3" style="font-size: 0.83rem; color: var(--dc-muted);">
+            @{{ user.username }}
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+            <span class="dc-pill dc-pill-indigo dc-mono">{{ estudiante.carnet|default:"Sin carnet" }}</span>
+            {% if es_profesor_activo %}
+              <span class="dc-pill dc-pill-live">Docente activo</span>
+            {% endif %}
+          </div>
+
+          <div class="text-start">
+            <div class="dc-profile-meta-row">
+              <span style="color: var(--dc-muted);">Carrera</span>
+              <span class="fw-semibold">{{ estudiante.carrera }}</span>
+            </div>
+            <div class="dc-profile-meta-row">
+              <span style="color: var(--dc-muted);">Correo</span>
+              <span class="fw-semibold text-truncate ms-2" style="max-width: 190px;">{{ user.email|default:"No registrado" }}</span>
+            </div>
+          </div>
+
+          {% if es_profesor_activo %}
+            <a href="{% url 'profesor_panel' %}" class="dc-btn dc-btn-soft w-100 dc-btn-sm mt-3">
+              Ir al panel de profesor
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Columna derecha: Formularios -->
+      <div class="col-lg-8 d-flex flex-column gap-4">
+        <!-- Tarjeta 1: Información personal -->
+        <div class="dc-surface-card p-4 p-md-4 dc-reveal" style="--dc-delay: 70ms;">
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <span class="dc-icon-circle" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            </span>
             <div>
-                <span class="dc-kicker-dark">Perfil académico</span>
-                <h1 class="h4 fw-bold text-dark mb-0">{{ user.get_full_name|default:user.username }}</h1>
-                <div class="small text-secondary">@{{ user.username }} · Carnet: {{ estudiante.carnet|default:"Sin asignar" }}</div>
+              <h3 class="fw-bold mb-0" style="font-size: 1.12rem;">Información personal</h3>
+              <p class="mb-0" style="font-size: 0.85rem; color: var(--dc-muted);">Actualiza tu nombre, correo, carrera y URL de avatar.</p>
             </div>
+          </div>
+
+          <form method="post" action="{% url 'perfil' %}" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="actualizar_perfil">
+
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <label for="id_first_name" class="dc-field-label">Nombre</label>
+                <input type="text" name="first_name" id="id_first_name" class="dc-input"
+                       value="{{ perfil_form.first_name.value|default:'' }}" required>
+                {% for err in perfil_form.first_name.errors %}<div class="dc-field-error">{{ err }}</div>{% endfor %}
+              </div>
+
+              <div class="col-sm-6">
+                <label for="id_last_name" class="dc-field-label">Apellido</label>
+                <input type="text" name="last_name" id="id_last_name" class="dc-input"
+                       value="{{ perfil_form.last_name.value|default:'' }}" required>
+                {% for err in perfil_form.last_name.errors %}<div class="dc-field-error">{{ err }}</div>{% endfor %}
+              </div>
+
+              <div class="col-sm-6">
+                <label for="id_email" class="dc-field-label">Correo electrónico</label>
+                <input type="email" name="email" id="id_email" class="dc-input"
+                       value="{{ perfil_form.email.value|default:'' }}" required>
+                {% for err in perfil_form.email.errors %}<div class="dc-field-error">{{ err }}</div>{% endfor %}
+              </div>
+
+              <div class="col-sm-6">
+                <label for="id_carrera" class="dc-field-label">Carrera</label>
+                <input type="text" name="carrera" id="id_carrera" class="dc-input"
+                       value="{{ perfil_form.carrera.value|default:'' }}" required>
+                {% for err in perfil_form.carrera.errors %}<div class="dc-field-error">{{ err }}</div>{% endfor %}
+              </div>
+
+              <div class="col-12">
+                <label for="id_foto_url" class="dc-field-label">URL de foto de perfil (opcional)</label>
+                <input type="url" name="foto_url" id="id_foto_url" class="dc-input"
+                       value="{{ perfil_form.foto_url.value|default:'' }}"
+                       placeholder="https://ejemplo.com/mi-avatar.jpg">
+                <div class="mt-1" style="font-size: 0.78rem; color: var(--dc-muted);">
+                  Pega un enlace directo a una imagen pública. Si lo dejas vacío, se mostrarán tus iniciales.
+                </div>
+                {% for err in perfil_form.foto_url.errors %}<div class="dc-field-error">{{ err }}</div>{% endfor %}
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end mt-4">
+              <button type="submit" class="dc-btn dc-btn-primary dc-btn-sm">
+                Guardar cambios
+              </button>
+            </div>
+          </form>
         </div>
-        <a href="{% url 'inicio' %}" class="btn btn-dc-outline btn-sm px-3 align-self-start align-self-sm-center">← Volver al inicio</a>
+
+        <!-- Tarjeta 2: Seguridad y contraseña -->
+        <div class="dc-surface-card p-4 p-md-4 dc-reveal" style="--dc-delay: 140ms;">
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <span class="dc-icon-circle" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </span>
+            <div>
+              <h3 class="fw-bold mb-0" style="font-size: 1.12rem;">Seguridad y contraseña</h3>
+              <p class="mb-0" style="font-size: 0.85rem; color: var(--dc-muted);">Cambia tu clave manteniendo tu sesión activa.</p>
+            </div>
+          </div>
+
+          <form method="post" action="{% url 'perfil' %}" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="cambiar_password">
+
+            <div class="row g-3">
+              <div class="col-12">
+                <label for="id_old_password" class="dc-field-label">Contraseña actual</label>
+                <div class="dc-pw-wrap">
+                  <input type="password" name="old_password" id="id_old_password" class="dc-input"
+                         autocomplete="current-password" required>
+                  <button type="button" class="dc-pw-toggle" aria-label="Mostrar contraseña" aria-pressed="false"></button>
+                </div>
+                {% for err in password_form.old_password.errors %}<div class="dc-field-error">{{ err }}</div>{% endfor %}
+              </div>
+
+              <div class="col-sm-6">
+                <label for="id_new_password1" class="dc-field-label">Nueva contraseña</label>
+                <div class="dc-pw-wrap">
+                  <input type="password" name="new_password1" id="id_new_password1" class="dc-input"
+                         autocomplete="new-password" required>
+                  <button type="button" class="dc-pw-toggle" aria-label="Mostrar contraseña" aria-pressed="false"></button>
+                </div>
+                {% for err in password_form.new_password1.errors %}<div class="dc-field-error">{{ err }}</div>{% endfor %}
+              </div>
+
+              <div class="col-sm-6">
+                <label for="id_new_password2" class="dc-field-label">Confirmar nueva contraseña</label>
+                <div class="dc-pw-wrap">
+                  <input type="password" name="new_password2" id="id_new_password2" class="dc-input"
+                         autocomplete="new-password" required>
+                  <button type="button" class="dc-pw-toggle" aria-label="Mostrar contraseña" aria-pressed="false"></button>
+                </div>
+                {% for err in password_form.new_password2.errors %}<div class="dc-field-error">{{ err }}</div>{% endfor %}
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end mt-4">
+              <button type="submit" class="dc-btn dc-btn-outline dc-btn-sm">
+                Actualizar contraseña
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
-</div>
-
-<div class="container-fluid px-3 px-lg-5 py-4 py-lg-5">
-    {% if mensaje %}
-        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
-            {{ mensaje }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-        </div>
-    {% endif %}
-    {% if error %}
-        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
-            {{ error }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-        </div>
-    {% endif %}
-
-    <div class="row g-4">
-        <!-- Datos del perfil -->
-        <div class="col-lg-7">
-            <div class="dc-panel p-3 p-sm-4">
-                <h2 class="h5 fw-bold text-dark mb-1">Información personal</h2>
-                <p class="small text-secondary mb-4">Actualiza tus datos visibles para tus profesores y compañeros.</p>
-
-                <form method="POST" novalidate>
-                    {% csrf_token %}
-                    <input type="hidden" name="accion" value="actualizar_perfil">
-
-                    <div class="row g-3 mb-3">
-                        <div class="col-sm-6">
-                            <label for="{{ perfil_form.first_name.id_for_label }}" class="form-label small fw-semibold text-dark">Nombres</label>
-                            {{ perfil_form.first_name }}
-                            {% if perfil_form.first_name.errors %}
-                                <div class="text-danger small mt-1">{{ perfil_form.first_name.errors|striptags }}</div>
-                            {% endif %}
-                        </div>
-                        <div class="col-sm-6">
-                            <label for="{{ perfil_form.last_name.id_for_label }}" class="form-label small fw-semibold text-dark">Apellidos</label>
-                            {{ perfil_form.last_name }}
-                            {% if perfil_form.last_name.errors %}
-                                <div class="text-danger small mt-1">{{ perfil_form.last_name.errors|striptags }}</div>
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="{{ perfil_form.email.id_for_label }}" class="form-label small fw-semibold text-dark">Correo electrónico</label>
-                        {{ perfil_form.email }}
-                        {% if perfil_form.email.errors %}
-                            <div class="text-danger small mt-1">{{ perfil_form.email.errors|striptags }}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="{{ perfil_form.carrera.id_for_label }}" class="form-label small fw-semibold text-dark">Carrera</label>
-                        {{ perfil_form.carrera }}
-                        {% if perfil_form.carrera.errors %}
-                            <div class="text-danger small mt-1">{{ perfil_form.carrera.errors|striptags }}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="mb-4">
-                        <label for="{{ perfil_form.foto_url.id_for_label }}" class="form-label small fw-semibold text-dark">URL de foto de perfil (opcional)</label>
-                        {{ perfil_form.foto_url }}
-                        {% if perfil_form.foto_url.errors %}
-                            <div class="text-danger small mt-1">{{ perfil_form.foto_url.errors|striptags }}</div>
-                        {% else %}
-                            <div class="form-text small text-muted">Usa un enlace directo de imagen. Si lo dejas vacío, se mostrará tu avatar de iniciales.</div>
-                        {% endif %}
-                    </div>
-
-                    <button type="submit" class="btn btn-dc-primary px-4">Guardar cambios</button>
-                </form>
-            </div>
-        </div>
-
-        <!-- Cambio de contraseña -->
-        <div class="col-lg-5">
-            <div class="dc-panel p-3 p-sm-4 dc-auth-form">
-                <h2 class="h5 fw-bold text-dark mb-1">Seguridad</h2>
-                <p class="small text-secondary mb-4">Cambia tu contraseña manteniendo tu sesión activa.</p>
-
-                <form method="POST" novalidate>
-                    {% csrf_token %}
-                    <input type="hidden" name="accion" value="cambiar_password">
-
-                    <div class="mb-3">
-                        <label for="{{ password_form.old_password.id_for_label }}" class="form-label small fw-semibold text-dark">Contraseña actual</label>
-                        <div class="dc-pw-wrap">
-                            {{ password_form.old_password }}
-                            <button type="button" class="dc-pw-toggle" aria-label="Mostrar contraseña" aria-pressed="false">
-                                <svg class="dc-icon-show" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                </svg>
-                                <svg class="dc-icon-hide" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
-                                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
-                                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                                </svg>
-                            </button>
-                        </div>
-                        {% if password_form.old_password.errors %}
-                            <div class="text-danger small mt-1">{{ password_form.old_password.errors|striptags }}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="{{ password_form.new_password1.id_for_label }}" class="form-label small fw-semibold text-dark">Nueva contraseña</label>
-                        <div class="dc-pw-wrap">
-                            {{ password_form.new_password1 }}
-                            <button type="button" class="dc-pw-toggle" aria-label="Mostrar contraseña" aria-pressed="false">
-                                <svg class="dc-icon-show" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                </svg>
-                                <svg class="dc-icon-hide" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
-                                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
-                                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                                </svg>
-                            </button>
-                        </div>
-                        {% if password_form.new_password1.errors %}
-                            <div class="text-danger small mt-1">{{ password_form.new_password1.errors|striptags }}</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="mb-4">
-                        <label for="{{ password_form.new_password2.id_for_label }}" class="form-label small fw-semibold text-dark">Confirmar nueva contraseña</label>
-                        <div class="dc-pw-wrap">
-                            {{ password_form.new_password2 }}
-                            <button type="button" class="dc-pw-toggle" aria-label="Mostrar contraseña" aria-pressed="false">
-                                <svg class="dc-icon-show" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                </svg>
-                                <svg class="dc-icon-hide" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
-                                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
-                                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                                </svg>
-                            </button>
-                        </div>
-                        {% if password_form.new_password2.errors %}
-                            <div class="text-danger small mt-1">{{ password_form.new_password2.errors|striptags }}</div>
-                        {% endif %}
-                    </div>
-
-                    <button type="submit" class="btn btn-dc-outline w-100">Actualizar contraseña</button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+  </div>
+</section>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    (function () {
-        document.querySelectorAll(".dc-pw-toggle").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const wrap = btn.closest(".dc-pw-wrap");
-                const input = wrap ? wrap.querySelector("input") : null;
-                if (!input) return;
-                const showing = input.type === "text";
-                input.type = showing ? "password" : "text";
-                btn.setAttribute("aria-pressed", String(!showing));
-                btn.setAttribute("aria-label", showing ? "Mostrar contraseña" : "Ocultar contraseña");
-            });
-        });
-    })();
+  (function () {
+    const urlInput = document.getElementById('id_foto_url');
+    const preview = document.getElementById('dcAvatarPreview');
+    if (!urlInput || !preview) return;
+
+    const initials = preview.dataset.initials || 'DC';
+
+    const renderPreview = () => {
+      const url = (urlInput.value || '').trim();
+      if (!url) {
+        preview.textContent = initials;
+        return;
+      }
+      const img = new Image();
+      img.alt = 'Vista previa de avatar';
+      img.onload = () => {
+        preview.innerHTML = '';
+        preview.appendChild(img);
+      };
+      img.onerror = () => {
+        preview.textContent = initials;
+      };
+      img.src = url;
+    };
+
+    urlInput.addEventListener('change', renderPreview);
+    urlInput.addEventListener('blur', renderPreview);
+  })();
 </script>
 {% endblock %}
