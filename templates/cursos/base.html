@@ -6,12 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>{% block title %}DevCursos · Plataforma de formación tecnológica{% endblock %}</title>
 
-  <!-- Tipografía 2026: Plus Jakarta Sans + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <!-- Bootstrap 5 -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
   <style>
@@ -41,10 +38,12 @@
       --dc-live-ink: #047857;
       --dc-warn: #F59E0B;
       --dc-warn-soft: #FFFBEB;
+      --dc-warn-ink: #B45309;
       --dc-danger: #EF4444;
       --dc-danger-soft: #FEF2F2;
+      --dc-danger-ink: #B91C1C;
 
-      /* Geometría y curvas */
+      /* Geometría */
       --dc-radius-xl: 24px;
       --dc-radius-lg: 18px;
       --dc-radius-md: 14px;
@@ -55,11 +54,9 @@
       --dc-shadow-md: 0 4px 12px rgba(11, 11, 15, 0.06), 0 14px 32px rgba(11, 11, 15, 0.06);
       --dc-shadow-lg: 0 12px 28px rgba(11, 11, 15, 0.14), 0 28px 64px rgba(11, 11, 15, 0.16);
 
-      /* Tipografía */
+      /* Tipografía y ritmo */
       --dc-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       --dc-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-
-      /* Layout */
       --dc-nav-h: 72px;
       --dc-ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -83,34 +80,30 @@
       overflow-x: hidden;
     }
 
-    main.dc-main {
-      flex: 1 0 auto;
-    }
+    main.dc-main { flex: 1 0 auto; }
 
     .dc-mono {
       font-family: var(--dc-font-mono);
       font-variant-numeric: tabular-nums;
     }
 
-    /* Accesibilidad: foco visible nítido */
     :focus-visible {
       outline: 2px solid var(--dc-lavender);
       outline-offset: 2px;
     }
 
     /* =========================================================
-       NAVBAR SUPERIOR STICKY TRANSLÚCIDO
+       NAVBAR STICKY TRANSLÚCIDO
     ========================================================= */
     .dc-navbar {
       position: sticky;
       top: 0;
       z-index: 1030;
       height: var(--dc-nav-h);
-      background: rgba(11, 11, 15, 0.86);
+      background: rgba(11, 11, 15, 0.88);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--dc-dark-border);
-      transition: background 0.25s var(--dc-ease), border-color 0.25s var(--dc-ease);
     }
 
     .dc-navbar-inner {
@@ -206,9 +199,7 @@
       box-shadow: 0 0 10px var(--dc-lavender);
     }
 
-    .dc-nav-link--prof {
-      color: #A5B4FC;
-    }
+    .dc-nav-link--prof { color: #A5B4FC; }
 
     .dc-nav-link--prof:hover,
     .dc-nav-link--prof.is-active {
@@ -222,14 +213,22 @@
       border-radius: 50%;
       background: linear-gradient(135deg, var(--dc-accent), var(--dc-lavender));
       color: #FFFFFF;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       text-transform: uppercase;
-      letter-spacing: 0.02em;
+      overflow: hidden;
       box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.28);
+      flex-shrink: 0;
+    }
+
+    .dc-nav-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     /* =========================================================
@@ -253,8 +252,14 @@
                   color 0.2s var(--dc-ease);
     }
 
-    .dc-btn:active {
-      transform: scale(0.98);
+    .dc-btn:active { transform: scale(0.98); }
+
+    .dc-btn:disabled,
+    .dc-btn[disabled] {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
     }
 
     .dc-btn-primary {
@@ -307,7 +312,7 @@
 
     .dc-btn-danger-soft {
       background: var(--dc-danger-soft);
-      color: #B91C1C;
+      color: var(--dc-danger-ink);
       border-color: #FECACA;
     }
 
@@ -320,6 +325,29 @@
       min-height: 38px;
       padding: 0.42rem 1rem;
       font-size: 0.84rem;
+    }
+
+    .dc-circle-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--dc-border-strong);
+      background: var(--dc-surface);
+      color: var(--dc-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--dc-shadow-sm);
+      transition: transform 0.2s var(--dc-ease), border-color 0.2s ease,
+                  background 0.2s ease, color 0.2s ease;
+    }
+
+    .dc-circle-btn:hover {
+      border-color: var(--dc-accent);
+      background: var(--dc-accent-soft);
+      color: var(--dc-accent);
+      transform: scale(1.05);
     }
 
     .dc-pill {
@@ -348,7 +376,19 @@
     .dc-pill-live {
       background: var(--dc-live-soft);
       color: var(--dc-live-ink);
-      border: 1px solid rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(16, 185, 129, 0.24);
+    }
+
+    .dc-pill-muted {
+      background: #F1F2F7;
+      color: var(--dc-ink-secondary);
+      border: 1px solid var(--dc-border);
+    }
+
+    .dc-pill-warn {
+      background: var(--dc-warn-soft);
+      color: var(--dc-warn-ink);
+      border: 1px solid rgba(245, 158, 11, 0.25);
     }
 
     .dc-icon-circle {
@@ -363,14 +403,11 @@
       flex-shrink: 0;
     }
 
-    .dc-icon-circle--sm {
-      width: 34px;
-      height: 34px;
-    }
+    .dc-icon-circle--sm { width: 34px; height: 34px; }
 
     .dc-avatar-circle {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
@@ -379,14 +416,22 @@
       font-size: 0.82rem;
       color: #FFFFFF;
       background: linear-gradient(135deg, #4F46E5, #818CF8);
+      overflow: hidden;
       flex-shrink: 0;
     }
 
-    /* Pulso vivo (Live Beacon) */
+    .dc-avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Pulso vivo */
     .dc-live-dot {
       position: relative;
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--dc-live);
       display: inline-block;
@@ -408,7 +453,7 @@
     }
 
     /* =========================================================
-       FONDOS OSCUROS CON ÓRBITAS CIRCULARES Y AURORA ÍNDIGO
+       FONDOS OSCUROS CON ÓRBITAS CIRCULARES
     ========================================================= */
     .dc-orbit-bg {
       position: relative;
@@ -418,7 +463,6 @@
       isolation: isolate;
     }
 
-    /* Dot-grid sutil */
     .dc-orbit-bg::before {
       content: "";
       position: absolute;
@@ -430,7 +474,6 @@
       -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, #000 55%, transparent 100%);
     }
 
-    /* Halos radiales suaves */
     .dc-orbit-bg::after {
       content: "";
       position: absolute;
@@ -448,7 +491,6 @@
       100% { transform: translate3d(-18px, 12px, 0) scale(1.04); }
     }
 
-    /* Anillos orbitales decorativos */
     .dc-orbit-ring {
       position: absolute;
       border-radius: 50%;
@@ -469,7 +511,6 @@
       box-shadow: 0 0 14px var(--dc-lavender);
     }
 
-    /* Tarjetas Glassmorphic sobre oscuro */
     .dc-glass-card {
       background: rgba(20, 20, 28, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -479,7 +520,7 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
     }
 
-    /* Tarjetas sobre claro + Efecto Spotlight */
+    /* Tarjetas sobre claro + Spotlight */
     .dc-surface-card {
       position: relative;
       background: var(--dc-surface);
@@ -490,9 +531,7 @@
                   border-color 0.28s var(--dc-ease);
     }
 
-    .dc-surface-card.dc-spotlight {
-      overflow: hidden;
-    }
+    .dc-surface-card.dc-spotlight { overflow: hidden; }
 
     .dc-surface-card.dc-spotlight::before {
       content: "";
@@ -504,14 +543,12 @@
       transition: opacity 0.3s ease;
       background: radial-gradient(
         260px circle at var(--mx, 50%) var(--my, 50%),
-        rgba(79, 70, 229, 0.09),
+        rgba(79, 70, 229, 0.08),
         transparent 70%
       );
     }
 
-    .dc-surface-card.dc-spotlight:hover::before {
-      opacity: 1;
-    }
+    .dc-surface-card.dc-spotlight:hover::before { opacity: 1; }
 
     .dc-surface-card.dc-hover-lift:hover {
       transform: translateY(-4px);
@@ -520,7 +557,7 @@
     }
 
     /* =========================================================
-       CAMPOS DE FORMULARIO + TOGGLE DE CONTRASEÑA CENTRALIZADO
+       FORMULARIOS + TOGGLE DE CONTRASEÑA CENTRALIZADO
     ========================================================= */
     .dc-field-label {
       display: block;
@@ -542,14 +579,12 @@
       background: #FFFFFF;
       border: 1px solid var(--dc-border-strong);
       border-radius: var(--dc-radius-md);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .dc-input:hover,
     .dc-select:hover,
-    .dc-textarea:hover {
-      border-color: #B4B8CE;
-    }
+    .dc-textarea:hover { border-color: #B4B8CE; }
 
     .dc-input:focus,
     .dc-select:focus,
@@ -560,9 +595,7 @@
     }
 
     .dc-input::placeholder,
-    .dc-textarea::placeholder {
-      color: #9CA1B4;
-    }
+    .dc-textarea::placeholder { color: #9CA1B4; }
 
     .dc-pw-wrap {
       position: relative;
@@ -571,9 +604,7 @@
     }
 
     .dc-pw-wrap .dc-input,
-    .dc-pw-wrap input {
-      padding-right: 3.1rem;
-    }
+    .dc-pw-wrap input { padding-right: 3.1rem; }
 
     .dc-pw-toggle {
       position: absolute;
@@ -599,7 +630,7 @@
     }
 
     /* =========================================================
-       ANIMACIONES DE ENTRADA ESCALONADA (REVEAL)
+       ANIMACIONES DE ENTRADA (REVEAL)
     ========================================================= */
     .dc-reveal {
       opacity: 0;
@@ -616,7 +647,7 @@
     }
 
     /* =========================================================
-       ALERTAS / TOASTS DE DJANGO MESSAGES
+       TOASTS (SOPORTA mensaje, error Y django messages)
     ========================================================= */
     .dc-toast-stack {
       position: fixed;
@@ -626,7 +657,7 @@
       display: flex;
       flex-direction: column;
       gap: 0.6rem;
-      width: min(410px, calc(100vw - 32px));
+      width: min(420px, calc(100vw - 32px));
       pointer-events: none;
     }
 
@@ -637,7 +668,7 @@
       gap: 0.75rem;
       padding: 0.9rem 1rem;
       border-radius: 16px;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       backdrop-filter: blur(12px);
       border: 1px solid var(--dc-border);
       box-shadow: var(--dc-shadow-md);
@@ -686,14 +717,10 @@
     /* =========================================================
        FLOATING GLASS DOCK MÓVIL (< 992px)
     ========================================================= */
-    .dc-mobile-dock {
-      display: none;
-    }
+    .dc-mobile-dock { display: none; }
 
     @media (max-width: 991.98px) {
-      .dc-nav-desktop-only {
-        display: none !important;
-      }
+      .dc-nav-desktop-only { display: none !important; }
 
       body.dc-has-dock {
         padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
@@ -711,7 +738,7 @@
         gap: 0.25rem;
         padding: 0.45rem 0.55rem;
         border-radius: var(--dc-radius-pill);
-        background: rgba(11, 11, 15, 0.9);
+        background: rgba(11, 11, 15, 0.92);
         backdrop-filter: blur(18px);
         -webkit-backdrop-filter: blur(18px);
         border: 1px solid rgba(255, 255, 255, 0.12);
@@ -740,9 +767,7 @@
       }
     }
 
-    /* =========================================================
-       FOOTER LIMPIO
-    ========================================================= */
+    /* FOOTER */
     .dc-footer {
       border-top: 1px solid var(--dc-border);
       background: var(--dc-surface);
@@ -751,9 +776,6 @@
       color: var(--dc-muted);
     }
 
-    /* =========================================================
-       RESPETO A PREFERS-REDUCED-MOTION
-    ========================================================= */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -798,8 +820,8 @@
           <a href="{% url 'inicio' %}#catalogo" class="dc-nav-link">
             Catálogo
           </a>
-          {% if user.is_staff or user.profesor %}
-            <a href="{% url 'panel_profesor' %}"
+          {% if es_profesor_activo %}
+            <a href="{% url 'profesor_panel' %}"
                class="dc-nav-link dc-nav-link--prof {% if 'profesor' in request.path %}is-active{% endif %}">
               Panel profesor
             </a>
@@ -807,7 +829,11 @@
           <a href="{% url 'perfil' %}"
              class="dc-nav-link {% if request.resolver_match.url_name == 'perfil' %}is-active{% endif %}">
             <span class="dc-nav-avatar" aria-hidden="true">
-              {{ user.first_name|default:user.username|slice:":1" }}
+              {% if user.estudiante.foto_url %}
+                <img src="{{ user.estudiante.foto_url }}" alt="">
+              {% else %}
+                {{ user.estudiante.iniciales|default:user.username|slice:":2" }}
+              {% endif %}
             </span>
             <span>Mi perfil</span>
           </a>
@@ -831,14 +857,12 @@
         {% endif %}
       </nav>
 
-      <!-- Acción rápida en móvil -->
+      <!-- Acciones móviles en topbar -->
       <div class="d-flex d-lg-none align-items-center gap-2">
         {% if user.is_authenticated %}
           <form method="post" action="{% url 'logout' %}" class="m-0">
             {% csrf_token %}
-            <button type="submit" class="dc-btn dc-btn-ghost-dark dc-btn-sm">
-              Salir
-            </button>
+            <button type="submit" class="dc-btn dc-btn-ghost-dark dc-btn-sm">Salir</button>
           </form>
         {% else %}
           <a href="{% url 'login' %}" class="dc-nav-link px-2">Entrar</a>
@@ -848,20 +872,37 @@
     </div>
   </header>
 
-  <!-- MENSAJES FLASH DE DJANGO -->
-  {% if messages %}
+  <!-- NOTIFICACIONES TOAST (mensaje / error de sesión + django messages) -->
+  {% if mensaje or error or messages %}
     <div class="dc-toast-stack" role="status" aria-live="polite">
-      {% for message in messages %}
-        <div class="dc-toast dc-toast--{{ message.tags|default:'info' }}">
-          <div class="flex-grow-1">{{ message }}</div>
+      {% if mensaje %}
+        <div class="dc-toast dc-toast--success">
+          <div class="flex-grow-1">{{ mensaje }}</div>
           <button type="button" class="dc-toast-close" aria-label="Cerrar aviso">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
-      {% endfor %}
+      {% endif %}
+
+      {% if error %}
+        <div class="dc-toast dc-toast--error">
+          <div class="flex-grow-1">{{ error }}</div>
+          <button type="button" class="dc-toast-close" aria-label="Cerrar aviso">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      {% endif %}
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="dc-toast dc-toast--{{ message.tags|default:'info' }}">
+            <div class="flex-grow-1">{{ message }}</div>
+            <button type="button" class="dc-toast-close" aria-label="Cerrar aviso">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+        {% endfor %}
+      {% endif %}
     </div>
   {% endif %}
 
@@ -870,7 +911,7 @@
     {% block content %}{% endblock %}
   </main>
 
-  <!-- FOOTER (ocultable en pantallas split-screen como login/registro) -->
+  <!-- FOOTER -->
   {% block footer %}
     <footer class="dc-footer">
       <div class="container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
@@ -884,7 +925,7 @@
     </footer>
   {% endblock %}
 
-  <!-- FLOATING GLASS DOCK MÓVIL (solo autenticados) -->
+  <!-- FLOATING GLASS DOCK MÓVIL -->
   {% if user.is_authenticated %}
     <nav class="dc-mobile-dock" aria-label="Navegación móvil">
       <a href="{% url 'inicio' %}"
@@ -904,8 +945,8 @@
         </svg>
         <span>Catálogo</span>
       </a>
-      {% if user.is_staff or user.profesor %}
-        <a href="{% url 'panel_profesor' %}"
+      {% if es_profesor_activo %}
+        <a href="{% url 'profesor_panel' %}"
            class="dc-dock-item {% if 'profesor' in request.path %}is-active{% endif %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="3" width="20" height="14" rx="2"></rect>
@@ -926,15 +967,13 @@
     </nav>
   {% endif %}
 
-  <!-- Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-  <!-- Utilidades globales de DevCursos -->
   <script>
     (function () {
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      /* 1. Toggle centralizado de contraseñas (.dc-pw-toggle) */
+      /* 1. Toggle centralizado de contraseñas */
       const EYE_OPEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
       const EYE_OFF  = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
 
@@ -952,7 +991,7 @@
         });
       });
 
-      /* 2. Animación de entrada escalonada (.dc-reveal) */
+      /* 2. Animación reveal escalonada */
       const revealItems = document.querySelectorAll('.dc-reveal');
       if (reducedMotion || !('IntersectionObserver' in window)) {
         revealItems.forEach((el) => el.classList.add('is-visible'));
@@ -968,7 +1007,7 @@
         revealItems.forEach((el) => io.observe(el));
       }
 
-      /* 3. Efecto Spotlight sutil en escritorio */
+      /* 3. Efecto Spotlight sutil */
       if (!reducedMotion && window.matchMedia('(pointer: fine)').matches) {
         document.querySelectorAll('.dc-spotlight').forEach((card) => {
           card.addEventListener('mousemove', (e) => {
@@ -979,7 +1018,7 @@
         });
       }
 
-      /* 4. Cierre automático y manual de Toasts */
+      /* 4. Cierre de toasts */
       document.querySelectorAll('.dc-toast').forEach((toast) => {
         const dismiss = () => {
           toast.classList.add('is-hiding');
@@ -987,7 +1026,7 @@
         };
         const closeBtn = toast.querySelector('.dc-toast-close');
         if (closeBtn) closeBtn.addEventListener('click', dismiss);
-        setTimeout(dismiss, 5500);
+        setTimeout(dismiss, 6000);
       });
     })();
   </script>
