@@ -1,818 +1,1322 @@
-{% extends 'base.html' %}
-
-{% block title %}DevCursos | Formación Tecnológica Gratuita{% endblock %}
+{% extends "base.html" %}
+{% block title %}{% if user.is_authenticated %}Mis cursos · DevCursos{% else %}DevCursos · Aprende desarrollo de software{% endif %}{% endblock %}
 
 {% block extra_css %}
 <style>
-    /* Splash de bienvenida (solo invitados) */
-    .dc-splash {
-        position: fixed;
-        inset: 0;
-        z-index: 2000;
-        background-color: #090d16;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 1rem;
-        opacity: 1;
-        transition: opacity 0.45s ease, visibility 0.45s ease;
-    }
+  /* =========================================================
+     VISTA VISITANTE: HERO + TARJETAS FLOTANTES + CARRUSEL
+  ========================================================= */
+  .dc-hero {
+    padding: clamp(3.2rem, 6vw, 5.2rem) 0 clamp(6.5rem, 10vw, 8.2rem);
+  }
 
-    .dc-splash.is-hidden {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-    }
+  .dc-hero-title {
+    font-size: clamp(2.15rem, 4.1vw, 3.35rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+    margin: 1.1rem 0 1.15rem;
+    color: #FFFFFF;
+  }
 
-    .dc-splash-logo {
-        width: 84px;
-        height: 84px;
-        animation: dcPulseIn 0.6s ease-out both;
-    }
+  .dc-hero-sub {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: clamp(0.98rem, 1.4vw, 1.08rem);
+    line-height: 1.65;
+    max-width: 530px;
+  }
 
-    @keyframes dcPulseIn {
-        from { opacity: 0; transform: scale(0.88); }
-        to { opacity: 1; transform: scale(1); }
-    }
+  .dc-hero-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.75rem;
+  }
 
-    /* Revelación por scroll (CSS + IntersectionObserver) */
-    .dc-reveal {
-        opacity: 0;
-        transform: translateY(18px);
-        transition: opacity 0.5s ease, transform 0.5s ease;
-    }
+  .dc-hero-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.36rem 0.85rem;
+    border-radius: var(--dc-radius-pill);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
 
-    .dc-reveal.is-visible {
-        opacity: 1;
-        transform: translateY(0);
-    }
+  /* Widget interactivo del Hero (sin fotos de stock) */
+  .dc-hero-widget {
+    padding: 1.35rem;
+    max-width: 440px;
+    margin-left: auto;
+  }
 
-    /* Composición centrada y simétrica para la franja de rutas */
-    .dc-route-card {
-        background-color: #f8fafc;
-        border: 1px solid var(--dc-border);
-        border-radius: 10px;
-        padding: 1.5rem 1.25rem;
-        text-align: center;
-        height: 100%;
-    }
+  .dc-day-circles {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.45rem;
+    margin: 1rem 0 0.85rem;
+  }
 
-    .dc-aviso-box {
-        background-color: #f8fafc;
-        border-left: 3px solid var(--dc-accent);
-        border-radius: 6px;
-        padding: 0.75rem 0.9rem;
-    }
+  .dc-day-dot {
+    width: 34px;
+    height: 34px;
+    margin: 0 auto;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
 
-    @keyframes dcAvisoFlash {
-        0% { background-color: #ccfbf1; border-left-color: #0f766e; }
-        100% { background-color: #f8fafc; border-left-color: var(--dc-accent); }
-    }
+  .dc-day-dot.is-active {
+    background: rgba(79, 70, 229, 0.35);
+    border-color: rgba(129, 140, 248, 0.65);
+    color: #FFFFFF;
+    box-shadow: 0 0 16px rgba(79, 70, 229, 0.35);
+  }
 
-    .dc-aviso-nuevo {
-        animation: dcAvisoFlash 2.2s ease-out;
-    }
+  .dc-schedule-bars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+  }
 
-    /* Centrado estricto del modal del aula en móvil y PC */
-    .dc-aula-modal .modal-dialog {
-        margin-left: auto;
-        margin-right: auto;
-        padding: 0.5rem;
-    }
+  .dc-schedule-bar {
+    height: 28px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.6);
+  }
 
-    /* Estado bloqueado del aula (blur seguro sin contenido real) */
-    .dc-aula-locked {
-        position: relative;
-        min-height: 280px;
-        border-radius: 10px;
-        overflow: hidden;
-        background-color: #f8fafc;
-        border: 1px solid var(--dc-border);
-    }
+  .dc-schedule-bar.is-accent {
+    background: rgba(79, 70, 229, 0.25);
+    border-color: rgba(129, 140, 248, 0.45);
+    color: #E0E7FF;
+  }
 
-    .dc-aula-skeleton {
-        padding: 1.5rem;
-        filter: blur(6px);
-        opacity: 0.55;
-        user-select: none;
-        pointer-events: none;
-    }
+  .dc-widget-live-box {
+    margin-top: 1rem;
+    padding: 0.95rem 1.05rem;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
 
-    .dc-skel-bar {
-        background-color: #cbd5e1;
-        border-radius: 6px;
-        height: 14px;
-        margin-bottom: 0.85rem;
-    }
+  /* 3 Tarjetas flotantes rompiendo el borde (Distribución Opción 3, sin numeración) */
+  .dc-floating-strip {
+    position: relative;
+    z-index: 5;
+    margin-top: -4.4rem;
+    margin-bottom: 3.5rem;
+  }
 
-    .dc-skel-box {
-        background-color: #e2e8f0;
-        border-radius: 10px;
-        height: 90px;
-        margin-bottom: 1rem;
-    }
+  .dc-value-card {
+    padding: 1.55rem;
+    height: 100%;
+    border-radius: 20px;
+    box-shadow: var(--dc-shadow-md);
+  }
 
-    .dc-aula-overlay {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        padding: 1.5rem;
-        background: rgba(248, 250, 252, 0.55);
-    }
+  .dc-value-card h3 {
+    font-size: 1.04rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 1rem 0 0.45rem;
+  }
 
-    .dc-lock-card {
-        background: #ffffff;
-        border: 1px solid var(--dc-border);
-        border-radius: 14px;
-        padding: 1.5rem 2rem;
-        max-width: 360px;
-        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
-    }
+  .dc-value-card p {
+    font-size: 0.88rem;
+    color: var(--dc-ink-secondary);
+    line-height: 1.6;
+    margin: 0;
+  }
 
-    .dc-lock-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        background-color: #f1f5f9;
-        color: #0f172a;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 0.85rem;
-    }
+  /* =========================================================
+     CARRUSEL DE TECNOLOGÍA (VISITANTE)
+  ========================================================= */
+  .dc-carousel-section {
+    padding: 1rem 0 4.5rem;
+  }
+
+  .dc-carousel-viewport {
+    position: relative;
+    margin-top: 1.5rem;
+  }
+
+  .dc-carousel-track {
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    padding: 0.35rem 0.25rem 1.1rem;
+    scrollbar-width: none;
+  }
+
+  .dc-carousel-track::-webkit-scrollbar { display: none; }
+
+  .dc-carousel-slide {
+    flex: 0 0 calc((100% - 2.5rem) / 3);
+    scroll-snap-align: start;
+    display: flex;
+  }
+
+  @media (max-width: 991.98px) {
+    .dc-carousel-slide { flex: 0 0 calc((100% - 1.25rem) / 2); }
+  }
+
+  @media (max-width: 640px) {
+    .dc-carousel-slide { flex: 0 0 85%; }
+  }
+
+  .dc-carousel-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-top: 0.65rem;
+  }
+
+  .dc-carousel-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--dc-radius-pill);
+    border: none;
+    padding: 0;
+    background: #D4D6E2;
+    cursor: pointer;
+    transition: width 0.25s var(--dc-ease), background 0.25s ease;
+  }
+
+  .dc-carousel-dot.is-active {
+    width: 26px;
+    background: var(--dc-accent);
+  }
+
+  /* =========================================================
+     TARJETAS DE CURSOS (FOTOS EXCLUSIVAS AQUÍ)
+  ========================================================= */
+  .dc-course-card {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 20px;
+  }
+
+  .dc-course-media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    background: linear-gradient(135deg, #12121C 0%, #1F1D3A 55%, #312E81 100%);
+    overflow: hidden;
+  }
+
+  .dc-course-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s var(--dc-ease);
+  }
+
+  .dc-course-card:hover .dc-course-media img {
+    transform: scale(1.04);
+  }
+
+  .dc-course-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(11, 11, 15, 0.1) 0%, rgba(11, 11, 15, 0.45) 100%);
+    pointer-events: none;
+  }
+
+  .dc-course-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(199, 210, 254, 0.55);
+  }
+
+  .dc-media-badge-tl {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2;
+  }
+
+  .dc-media-badge-tr {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+  }
+
+  .dc-glass-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: var(--dc-radius-pill);
+    background: rgba(11, 11, 15, 0.76);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  .dc-course-body {
+    padding: 1.25rem 1.3rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .dc-course-title {
+    font-size: 1.08rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.35rem;
+    color: var(--dc-ink);
+  }
+
+  .dc-course-desc {
+    font-size: 0.87rem;
+    color: var(--dc-ink-secondary);
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+
+  /* =========================================================
+     PANEL DE ESTUDIANTE AUTENTICADO
+  ========================================================= */
+  .dc-student-header {
+    background: var(--dc-surface);
+    border-bottom: 1px solid var(--dc-border);
+    padding: 2.2rem 0 2rem;
+  }
+
+  .dc-turno-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--dc-radius-pill);
+    background: var(--dc-canvas);
+    border: 1px solid var(--dc-border);
+    font-size: 0.8rem;
+  }
+
+  .dc-turno-cancel {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--dc-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .dc-turno-cancel:hover {
+    background: var(--dc-danger-soft);
+    color: var(--dc-danger-ink);
+  }
+
+  /* Buscador y filtro del catálogo */
+  .dc-catalog-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .dc-search-pill {
+    position: relative;
+    flex: 1 1 260px;
+    max-width: 360px;
+  }
+
+  .dc-search-pill svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--dc-muted);
+    pointer-events: none;
+  }
+
+  .dc-search-pill input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.55rem 1rem 0.55rem 2.6rem;
+    border-radius: var(--dc-radius-pill);
+    border: 1px solid var(--dc-border-strong);
+    background: var(--dc-surface);
+    font-size: 0.9rem;
+    color: var(--dc-ink);
+  }
+
+  .dc-search-pill input:focus {
+    outline: none;
+    border-color: var(--dc-accent);
+    box-shadow: 0 0 0 4px var(--dc-accent-ring);
+  }
+
+  .dc-filter-toggle {
+    min-height: 44px;
+    padding: 0.5rem 1.05rem;
+    border-radius: var(--dc-radius-pill);
+    border: 1px solid var(--dc-border-strong);
+    background: var(--dc-surface);
+    color: var(--dc-ink-secondary);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .dc-filter-toggle.is-active {
+    background: var(--dc-accent-soft);
+    border-color: var(--dc-accent);
+    color: var(--dc-accent);
+  }
+
+  /* =========================================================
+     MODAL AULA VIRTUAL (VIDEO YOUTUBE GRANDE Y CENTRADO)
+  ========================================================= */
+  .dc-aula-modal .modal-content {
+    border: 1px solid var(--dc-border);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: var(--dc-shadow-lg);
+  }
+
+  .dc-aula-modal .modal-header {
+    background: var(--dc-dark);
+    color: #FFFFFF;
+    border-bottom: 1px solid var(--dc-dark-border);
+    padding: 1.2rem 1.5rem;
+  }
+
+  .dc-aula-modal .modal-body {
+    padding: 1.6rem;
+    background: #FFFFFF;
+  }
+
+  .dc-meet-banner {
+    background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 100%);
+    border: 1px solid rgba(79, 70, 229, 0.18);
+    border-radius: 18px;
+    padding: 1.1rem 1.25rem;
+  }
+
+  .dc-aviso-box {
+    border: 1px solid var(--dc-border);
+    border-left: 4px solid var(--dc-accent);
+    border-radius: 16px;
+    background: #FFFFFF;
+    padding: 1rem 1.15rem;
+  }
+
+  .dc-aviso-item + .dc-aviso-item {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--dc-border);
+  }
+
+  .dc-biblio-box {
+    border: 1px solid var(--dc-border);
+    border-radius: 16px;
+    padding: 0.95rem 1.15rem;
+    background: var(--dc-canvas);
+  }
+
+  /* Reproductor YouTube: grande, ancho completo y centrado 16:9 */
+  .dc-yt-wrapper {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #0B0B0F;
+    border: 1px solid var(--dc-border);
+    box-shadow: var(--dc-shadow-md);
+  }
+
+  .dc-yt-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+
+  .dc-yt-stage iframe {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0;
+    display: block;
+  }
 </style>
 {% endblock %}
 
 {% block content %}
+
 {% if not user.is_authenticated %}
-    <!-- Splash controlado por sessionStorage y prefers-reduced-motion -->
-    <div id="dcSplash" class="dc-splash is-hidden" aria-hidden="true">
-        <div class="dc-splash-logo">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-                <defs>
-                    <linearGradient id="dc-sp-g" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#1e293b"/>
-                        <stop offset="100%" stop-color="#090d16"/>
-                    </linearGradient>
-                </defs>
-                <rect x="12" y="12" width="232" height="232" rx="44" fill="url(#dc-sp-g)" stroke="#334155" stroke-width="2"/>
-                <path d="M104 92 L58 128 L104 164" fill="none" stroke="#f8fafc" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-                <line x1="144" y1="84" x2="114" y2="172" stroke="#2dd4bf" stroke-width="16" stroke-linecap="round"/>
-                <path d="M158 92 L204 128 L158 164" fill="none" stroke="#f8fafc" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+  <!-- =========================================================
+       PORTADA VISITANTE
+  ========================================================= -->
+  <section class="dc-hero dc-orbit-bg">
+    <span class="dc-orbit-ring" style="width: 440px; height: 440px; top: -110px; right: 4%;"></span>
+    <span class="dc-orbit-ring" style="width: 280px; height: 280px; bottom: -90px; left: -60px;"></span>
+
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7">
+          <span class="dc-pill dc-pill-dark dc-reveal">
+            <span class="dc-live-dot" style="background: #818CF8;"></span>
+            Formación práctica gratuita
+          </span>
+
+          <h1 class="dc-hero-title dc-reveal" style="--dc-delay: 70ms;">
+            Aprende desarrollo de software con horarios reales y aula virtual.
+          </h1>
+
+          <p class="dc-hero-sub dc-reveal" style="--dc-delay: 130ms;">
+            Organiza tu carga académica sin cruces de horario, reserva cupo en cursos técnicos y accede a clases en vivo, guías y material grabado desde un solo lugar.
+          </p>
+
+          <div class="d-flex flex-wrap align-items-center gap-3 mt-4 dc-reveal" style="--dc-delay: 190ms;">
+            <a href="{% url 'registro' %}" class="dc-btn dc-btn-primary">
+              <span>Crear cuenta gratis</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+            <a href="{% url 'login' %}" class="dc-btn dc-btn-ghost-dark">
+              Iniciar sesión
+            </a>
+          </div>
+
+          <div class="dc-hero-chips dc-reveal" style="--dc-delay: 240ms;">
+            <span class="dc-hero-chip dc-mono">{{ cursos|length }} Cursos Técnicos</span>
+            <span class="dc-hero-chip">Cupos en tiempo real</span>
+            <span class="dc-hero-chip">0% Costo</span>
+          </div>
         </div>
-        <span class="text-white fw-bold tracking-tight" style="letter-spacing: 0.04em;">Dev<span class="text-white-50 fw-normal">Cursos</span></span>
+
+        <!-- Widget interactivo de producto (sin fotos de stock) -->
+        <div class="col-lg-5 dc-reveal" style="--dc-delay: 180ms;">
+          <div class="dc-glass-card dc-hero-widget">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <span class="fw-semibold text-white" style="font-size: 0.92rem;">Validador de Horarios</span>
+              <span class="dc-pill" style="background: rgba(16, 185, 129, 0.16); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.28); font-size: 0.72rem;">
+                ✓ Sin conflictos
+              </span>
+            </div>
+
+            <div class="dc-day-circles" aria-hidden="true">
+              <span class="dc-day-dot is-active">L</span>
+              <span class="dc-day-dot">M</span>
+              <span class="dc-day-dot is-active">M</span>
+              <span class="dc-day-dot">J</span>
+              <span class="dc-day-dot is-active">V</span>
+              <span class="dc-day-dot">S</span>
+            </div>
+
+            <div class="dc-schedule-bars dc-mono" aria-hidden="true">
+              <div class="dc-schedule-bar is-accent">14:00 · SQL</div>
+              <div class="dc-schedule-bar">Libre</div>
+              <div class="dc-schedule-bar is-accent">18:00 · Web</div>
+            </div>
+
+            <div class="dc-widget-live-box">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <span class="fw-semibold text-white" style="font-size: 0.88rem;">Aula Virtual en Vivo</span>
+                <span class="dc-live-dot"></span>
+              </div>
+              <div style="font-size: 0.8rem; color: #34D399; font-weight: 500;">
+                Google Meet · Avisos en tiempo real · Grabaciones
+              </div>
+              <div class="mt-2" style="font-size: 0.76rem; color: rgba(255, 255, 255, 0.58);">
+                Acceso inmediato al inscribirte en cualquier bloque disponible.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-{% endif %}
+  </section>
 
-{% if mensaje or error %}
-<div class="container-fluid px-3 px-lg-5 pt-3">
-    {% if mensaje %}
-        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-3" role="alert">
-            {{ mensaje }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar alerta"></button>
-        </div>
-    {% endif %}
-    {% if error %}
-        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-3" role="alert">
-            {{ error }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar alerta"></button>
-        </div>
-    {% endif %}
-</div>
-{% endif %}
-
-{% if not user.is_authenticated %}
-    <!-- HERO DE ANCHO COMPLETO -->
-    <section class="dc-hero-band">
-        <div class="container-fluid px-3 px-lg-5 py-4 py-lg-5">
-            <div class="row align-items-center g-4 g-lg-5 py-lg-3">
-                <div class="col-lg-6">
-                    <span class="dc-kicker mb-2">Formación práctica gratuita</span>
-                    <h1 class="fs-2 fs-md-1 fw-bold lh-sm mb-3">Aprende desarrollo de software con horarios reales y aula virtual.</h1>
-                    <p class="text-white-50 mb-4 fs-6">
-                        Organiza tu carga académica sin cruces de horario, reserva cupo en cursos técnicos y accede a clases en vivo, guías y material grabado desde un solo lugar.
-                    </p>
-                    <div class="d-flex flex-column flex-sm-row gap-2 gap-sm-3">
-                        <a href="{% url 'registro' %}" class="btn btn-dc-primary px-4 py-2">Crear cuenta gratis</a>
-                        <a href="{% url 'login' %}" class="btn btn-outline-light px-4 py-2 d-inline-flex align-items-center justify-content-center">Iniciar sesión</a>
-                    </div>
-                </div>
-                <div class="col-lg-6">
-                    <div class="ratio ratio-16x9 rounded-3 overflow-hidden border border-secondary border-opacity-25 shadow">
-                        <img
-                            src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80"
-                            alt="Entorno de desarrollo de software con código en pantalla"
-                            class="w-100 h-100"
-                            style="object-fit: cover; object-position: center;"
-                        >
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- FRANJA DE PROPUESTA DE VALOR (CENTRADA Y EQUILIBRADA) -->
-    <section class="bg-white border-bottom">
-        <div class="container-fluid px-3 px-lg-5 py-4 py-lg-5">
-            <div class="row g-3 g-lg-4 justify-content-center">
-                <div class="col-md-4 dc-reveal">
-                    <div class="dc-route-card">
-                        <span class="dc-kicker-dark mb-2">01 · Ruta técnica</span>
-                        <h2 class="h5 fw-bold text-dark mb-2">Contenido estructurado</h2>
-                        <p class="small text-secondary mb-0">Cursos enfocados en backend, bases de datos, lógica algorítmica y desarrollo web con enfoque práctico.</p>
-                    </div>
-                </div>
-                <div class="col-md-4 dc-reveal">
-                    <div class="dc-route-card">
-                        <span class="dc-kicker-dark mb-2">02 · Sin cruces</span>
-                        <h2 class="h5 fw-bold text-dark mb-2">Control de horarios y cupos</h2>
-                        <p class="small text-secondary mb-0">El sistema valida automáticamente que tus bloques seleccionados no se solapen entre materias inscritas.</p>
-                    </div>
-                </div>
-                <div class="col-md-4 dc-reveal">
-                    <div class="dc-route-card">
-                        <span class="dc-kicker-dark mb-2">03 · Aula centralizada</span>
-                        <h2 class="h5 fw-bold text-dark mb-2">Clases en vivo y recursos</h2>
-                        <p class="small text-secondary mb-0">Acceso directo a sesiones de Google Meet, avisos del profesor, documentación y grabaciones.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- CATÁLOGO DE ANCHO COMPLETO -->
-    <section id="oferta-academica" class="container-fluid px-3 px-lg-5 py-4 py-lg-5">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-4 pb-2 border-bottom">
-            <div>
-                <span class="dc-kicker-dark">Oferta académica</span>
-                <h2 class="h3 fw-bold text-dark mb-0">Cursos disponibles</h2>
-            </div>
-            <p class="small text-secondary mb-0">Explora las materias y crea una cuenta para inscribirte.</p>
+  <!-- 3 TARJETAS FLOTANTES (SIN NUMERACIÓN, CON ÍCONOS CIRCULARES) -->
+  <section class="dc-floating-strip">
+    <div class="container">
+      <div class="row g-3 g-lg-4">
+        <div class="col-md-4 dc-reveal" style="--dc-delay: 40ms;">
+          <div class="dc-surface-card dc-spotlight dc-hover-lift dc-value-card">
+            <span class="dc-icon-circle" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            </span>
+            <h3>Contenido estructurado</h3>
+            <p>Cursos enfocados en backend, bases de datos, lógica algorítmica y desarrollo web con enfoque práctico.</p>
+          </div>
         </div>
 
-        <div class="row g-3 g-md-4">
+        <div class="col-md-4 dc-reveal" style="--dc-delay: 110ms;">
+          <div class="dc-surface-card dc-spotlight dc-hover-lift dc-value-card">
+            <span class="dc-icon-circle" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><path d="m9 16 2 2 4-4"></path></svg>
+            </span>
+            <h3>Control de horarios y cupos</h3>
+            <p>El sistema valida automáticamente que tus bloques seleccionados no se solapen entre materias inscritas.</p>
+          </div>
+        </div>
+
+        <div class="col-md-4 dc-reveal" style="--dc-delay: 180ms;">
+          <div class="dc-surface-card dc-spotlight dc-hover-lift dc-value-card">
+            <span class="dc-icon-circle" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>
+            </span>
+            <h3>Clases en vivo y recursos</h3>
+            <p>Acceso directo a sesiones de Google Meet, avisos del profesor, documentación y grabaciones en un solo espacio.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARRUSEL DE CURSOS DISPONIBLES (TECNOLOGÍA) -->
+  <section id="catalogo" class="dc-carousel-section">
+    <div class="container">
+      <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+        <div>
+          <span class="dc-pill dc-pill-indigo mb-2">Tecnología · Oferta académica</span>
+          <h2 class="fw-bold mb-1" style="font-size: clamp(1.6rem, 2.6vw, 2.15rem); letter-spacing: -0.03em;">
+            Cursos disponibles
+          </h2>
+          <p class="mb-0" style="color: var(--dc-muted); font-size: 0.95rem;">
+            Explora nuestras materias activas y crea una cuenta para elegir tu horario.
+          </p>
+        </div>
+
+        <!-- Controles circulares del carrusel -->
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="dc-circle-btn" id="dcCarouselPrev" aria-label="Curso anterior">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button type="button" class="dc-circle-btn" id="dcCarouselNext" aria-label="Siguiente curso">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </div>
+
+      {% if cursos %}
+        <div class="dc-carousel-viewport">
+          <div class="dc-carousel-track" id="dcTechCarousel" tabindex="0" aria-label="Carrusel de cursos de tecnología">
             {% for curso in cursos %}
-                <div class="col-12 col-sm-6 col-xl-4 dc-reveal">
-                    <article class="dc-course-card h-100 d-flex flex-column">
-                        {% if curso.imagen %}
-                            <img src="{{ curso.imagen }}" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
-                        {% elif "Tendencias" in curso.nombre %}
-                            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
-                        {% elif "Bases" in curso.nombre %}
-                            <img src="https://images.unsplash.com/photo-1544383835-bda2bc66a55d?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
-                        {% elif "Introducción" in curso.nombre %}
-                            <img src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
-                        {% elif "Programación" in curso.nombre %}
-                            <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
-                        {% elif "Estructura" in curso.nombre %}
-                            <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
-                        {% elif "Multimedia" in curso.nombre %}
-                            <img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
-                        {% else %}
-                            <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
-                        {% endif %}
+              <div class="dc-carousel-slide">
+                <article class="dc-surface-card dc-spotlight dc-hover-lift dc-course-card">
+                  <div class="dc-course-media">
+                    {% if curso.imagen %}
+                      <img src="{{ curso.imagen }}" alt="Portada de {{ curso.nombre }}" loading="lazy">
+                    {% else %}
+                      <div class="dc-course-fallback" aria-hidden="true">
+                        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                      </div>
+                    {% endif %}
+                    <span class="dc-glass-pill dc-media-badge-tl">Tecnología</span>
+                    <span class="dc-glass-pill dc-mono dc-media-badge-tr">
+                      {{ curso.cupos_disponibles }} cupos
+                    </span>
+                  </div>
 
-                        <div class="p-3 p-sm-4 d-flex flex-column flex-grow-1">
-                            <h3 class="h5 fw-bold text-dark mb-2">{{ curso.nombre }}</h3>
-                            <p class="small text-secondary mb-3 flex-grow-1">{{ curso.descripcion }}</p>
-                            <a href="{% url 'registro' %}" class="btn btn-dc-outline btn-sm w-100 w-sm-auto align-self-sm-start px-3">Ver horarios al registrarte</a>
-                        </div>
-                    </article>
-                </div>
-            {% empty %}
-                <div class="col-12 py-5 text-center">
-                    <p class="text-secondary mb-0">No hay cursos disponibles en este momento.</p>
-                </div>
+                  <div class="dc-course-body">
+                    <h3 class="dc-course-title">{{ curso.nombre }}</h3>
+                    <div class="d-flex align-items-center gap-2 mb-2" style="font-size: 0.82rem; color: var(--dc-muted);">
+                      <span>Prof. {{ curso.profesor.nombre }}</span>
+                      <span>·</span>
+                      <span class="dc-mono">{{ curso.horarios.all|length }} bloques</span>
+                    </div>
+                    <p class="dc-course-desc">{{ curso.descripcion }}</p>
+                    <div class="mt-auto pt-2">
+                      <a href="{% url 'registro' %}" class="dc-btn dc-btn-primary w-100 dc-btn-sm">
+                        Ver horarios al registrarte
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              </div>
             {% endfor %}
+          </div>
+          <div class="dc-carousel-dots" id="dcCarouselDots" aria-label="Indicadores del carrusel"></div>
         </div>
-    </section>
+      {% else %}
+        <div class="dc-surface-card p-5 text-center mt-4">
+          <p class="mb-0" style="color: var(--dc-muted);">Aún no hay cursos publicados en la plataforma.</p>
+        </div>
+      {% endif %}
+    </div>
+  </section>
 
 {% else %}
-    <!-- PANEL DE ESTUDIANTE (LIMPIO Y DIRECTO) -->
-    <div class="bg-white border-bottom">
-        <div class="container-fluid px-3 px-lg-5 py-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
-            <div>
-                <span class="dc-kicker-dark">Panel de estudiante</span>
-                <h1 class="h3 fw-bold text-dark mb-0">Bienvenido, {{ user.first_name|default:user.username }}</h1>
-            </div>
-            <p class="small text-secondary mb-0">Gestiona tus horarios asignados e ingresa a tus aulas virtuales.</p>
+  <!-- =========================================================
+       PANEL DE ESTUDIANTE AUTENTICADO
+  ========================================================= -->
+  <section class="dc-student-header">
+    <div class="container">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <span class="dc-pill dc-pill-indigo mb-2">Panel de estudiante</span>
+          <h1 class="fw-bold mb-1" style="font-size: clamp(1.65rem, 2.8vw, 2.2rem); letter-spacing: -0.03em;">
+            Bienvenido, {{ user.first_name|default:user.username }}
+          </h1>
+          <p class="mb-0" style="color: var(--dc-muted); font-size: 0.94rem;">
+            Gestiona tus materias inscritas, revisa tus horarios y entra directamente a tus aulas virtuales.
+          </p>
         </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          {% if estudiante_actual %}
+            <span class="dc-pill dc-pill-muted dc-mono">{{ estudiante_actual.carnet }}</span>
+            <span class="dc-pill dc-pill-muted">{{ estudiante_actual.carrera }}</span>
+          {% endif %}
+          <span class="dc-pill dc-pill-indigo dc-mono">
+            {{ mis_inscripciones_ids|length }} {% if mis_inscripciones_ids|length == 1 %}materia activa{% else %}materias activas{% endif %}
+          </span>
+        </div>
+      </div>
     </div>
+  </section>
 
-    <div class="container-fluid px-3 px-lg-5 py-4 py-lg-5">
-        <!-- MIS CURSOS INSCRITOS -->
-        <section id="mis-cursos" class="mb-5">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
-                <h2 class="h4 fw-bold text-dark mb-0">Mis cursos inscritos</h2>
-                <span class="badge text-bg-dark fw-medium px-3 py-2">Materias activas</span>
-            </div>
+  <!-- MIS CURSOS INSCRITOS (CON FOTOS DE PORTADA Y ESTADO EN VIVO) -->
+  <section class="py-5">
+    <div class="container">
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-4">
+        <div>
+          <h2 class="fw-bold mb-0" style="font-size: 1.45rem; letter-spacing: -0.025em;">Mis cursos inscritos</h2>
+          <p class="mb-0" style="font-size: 0.88rem; color: var(--dc-muted);">
+            Haz clic en el aula virtual para acceder a Google Meet, avisos y clases grabadas.
+          </p>
+        </div>
+      </div>
 
-            <div class="row g-3 g-md-4">
-                {% if mis_inscripciones_ids %}
-                    {% for curso in cursos %}
-                        {% if curso.id in mis_inscripciones_ids %}
-                            <div class="col-12 col-md-6 col-xl-4">
-                                <article class="dc-panel p-3 p-sm-4 h-100 d-flex flex-column">
-                                    <div class="mb-3">
-                                        <h3 class="h5 fw-bold text-dark mb-1">{{ curso.nombre }}</h3>
-                                        <span class="small text-secondary">Profesor: {{ curso.profesor.nombre }}</span>
-                                    </div>
+      {% if mis_inscripciones_ids %}
+        <div class="row g-4">
+          {% for curso in cursos %}
+            {% if curso.id in mis_inscripciones_ids %}
+              <div class="col-md-6 col-lg-4 dc-reveal">
+                <article class="dc-surface-card dc-spotlight dc-hover-lift dc-course-card h-100">
+                  <!-- Foto del curso en el panel de estudiante -->
+                  <div class="dc-course-media">
+                    {% if curso.imagen %}
+                      <img src="{{ curso.imagen }}" alt="Portada de {{ curso.nombre }}" loading="lazy">
+                    {% else %}
+                      <div class="dc-course-fallback" aria-hidden="true">
+                        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                      </div>
+                    {% endif %}
 
-                                    <div class="mb-3 flex-grow-1">
-                                        {% for ins in curso.mis_inscripciones %}
-                                            <div class="p-2 px-3 bg-light rounded-2 border mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                                <div>
-                                                    <div class="small fw-semibold text-dark">{{ ins.horario_elegido.get_dia_display }}</div>
-                                                    <div class="text-secondary" style="font-size: 0.8rem;">
-                                                        {{ ins.horario_elegido.hora_inicio|time:"H:i" }} – {{ ins.horario_elegido.hora_fin|time:"H:i" }}
-                                                    </div>
-                                                </div>
-                                                <form action="" method="POST" class="m-0">
-                                                    {% csrf_token %}
-                                                    <input type="hidden" name="accion" value="cancelar">
-                                                    <input type="hidden" name="inscripcion_id" value="{{ ins.id }}">
-                                                    <button type="submit" class="btn btn-outline-danger btn-sm px-3" style="min-height: 36px; font-size: 0.78rem;">
-                                                        Cancelar
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        {% endfor %}
-                                    </div>
+                    <span class="dc-glass-pill dc-media-badge-tl">
+                      {% if curso.aula_visible %}
+                        <span class="dc-live-dot"></span>
+                        <span>En vivo</span>
+                      {% else %}
+                        <span style="width:8px;height:8px;border-radius:50%;background:#F59E0B;display:inline-block;"></span>
+                        <span>En preparación</span>
+                      {% endif %}
+                    </span>
+                  </div>
 
-                                    <button type="button" class="btn btn-dc-primary btn-sm w-100 py-2" data-bs-toggle="modal" data-bs-target="#aulaModal{{ curso.id }}">
-                                        Entrar al aula virtual
-                                    </button>
-                                </article>
-                            </div>
-
-                            <!-- Modal del Aula Virtual -->
-                            <div class="modal fade dc-aula-modal" id="aulaModal{{ curso.id }}" data-curso-id="{{ curso.id }}" data-aula-visible="{{ curso.aula_visible|yesno:'true,false' }}" data-latido-url="{% url 'aula_latido' curso.id %}" data-salir-url="{% url 'aula_salir' curso.id %}" tabindex="-1" aria-labelledby="aulaModalLabel{{ curso.id }}" aria-hidden="true">
-                                <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-                                    <div class="modal-content border-0 shadow rounded-3 overflow-hidden">
-                                        <div class="modal-header text-white" style="background-color: var(--dc-ink);">
-                                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                                <h5 class="modal-title fw-bold fs-6 fs-sm-5 text-break mb-0" id="aulaModalLabel{{ curso.id }}">Aula virtual · {{ curso.nombre }}</h5>
-                                                <span data-aula-badge>
-                                                    {% if curso.aula_visible %}
-                                                        <span class="badge bg-success bg-opacity-25 text-white border border-success border-opacity-50 d-inline-flex align-items-center gap-1" style="font-size: 0.7rem;">
-                                                            <span class="dc-dot-online" style="width:7px;height:7px;"></span> En vivo
-                                                        </span>
-                                                    {% else %}
-                                                        <span class="badge bg-secondary bg-opacity-50 text-white border border-light border-opacity-25" style="font-size: 0.7rem;">
-                                                            En preparación
-                                                        </span>
-                                                    {% endif %}
-                                                </span>
-                                            </div>
-                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                                        </div>
-                                        <div class="modal-body p-3 p-sm-4" data-aula-body>
-                                            {% if curso.aula_visible %}
-                                                <p class="small text-secondary mb-2"><strong class="text-dark">Descripción:</strong> {{ curso.descripcion }}</p>
-                                                {% if curso.proposito %}
-                                                    <p class="small text-secondary mb-3"><strong class="text-dark">Propósito:</strong> {{ curso.proposito }}</p>
-                                                {% endif %}
-                                                <hr>
-
-                                                <div class="p-3 rounded-2 border d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4" style="background-color: var(--dc-accent-soft); border-color: #99f6e4 !important;">
-                                                    <div>
-                                                        <h6 class="fw-bold text-dark mb-1">Sesión de clase en vivo</h6>
-                                                        <p class="small text-secondary mb-0">Conéctate a la sala oficial de Google Meet.</p>
-                                                    </div>
-                                                    {% if curso.link_meet %}
-                                                        <a href="{{ curso.link_meet }}" target="_blank" rel="noopener noreferrer" class="btn btn-dc-primary btn-sm px-3">Unirse a Meet</a>
-                                                    {% else %}
-                                                        <span class="badge text-bg-secondary align-self-start align-self-sm-center">Sala aún no asignada</span>
-                                                    {% endif %}
-                                                </div>
-
-                                                <!-- Avisos del profesor (actualización en vivo) -->
-                                                <h6 class="fw-bold text-dark mb-2">Avisos del profesor</h6>
-                                                <div data-avisos-lista="{{ curso.id }}" class="d-flex flex-column gap-2 mb-4">
-                                                    {% for aviso in curso.avisos.all|slice:":10" %}
-                                                        <div class="dc-aviso-box" data-aviso-id="{{ aviso.id }}">
-                                                            <div class="small text-dark">{{ aviso.mensaje }}</div>
-                                                            <div class="text-muted mt-1" style="font-size: 0.74rem;">
-                                                                {{ aviso.profesor.nombre }} · {{ aviso.creado_en|date:"d/m/Y H:i" }}
-                                                            </div>
-                                                        </div>
-                                                    {% empty %}
-                                                        <p class="small text-secondary fst-italic mb-0">El profesor aún no ha publicado avisos.</p>
-                                                    {% endfor %}
-                                                </div>
-
-                                                <h6 class="fw-bold text-dark mb-2">Contenido bibliográfico</h6>
-                                                {% if curso.contenido_bibliografico %}
-                                                    <div class="p-3 border rounded-2 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
-                                                        <div>
-                                                            <div class="fw-semibold small text-dark">Documentación y enlace de referencia</div>
-                                                            <div class="small text-secondary">Guía oficial o material complementario de la unidad.</div>
-                                                        </div>
-                                                        <a href="{{ curso.contenido_bibliografico }}" target="_blank" rel="noopener noreferrer" class="btn btn-dc-outline btn-sm px-3">Abrir recurso</a>
-                                                    </div>
-                                                {% else %}
-                                                    <p class="small text-secondary fst-italic mb-4">No hay contenido bibliográfico cargado todavía.</p>
-                                                {% endif %}
-
-                                                <h6 class="fw-bold text-dark mb-2">Clases grabadas</h6>
-                                                {% if curso.video_youtube %}
-                                                    <div class="ratio ratio-16x9 rounded-2 overflow-hidden border bg-dark dc-video-frame">
-                                                        {{ curso.video_youtube|safe }}
-                                                    </div>
-                                                {% else %}
-                                                    <p class="small text-secondary fst-italic mb-0">No hay clases grabadas disponibles.</p>
-                                                {% endif %}
-                                            {% else %}
-                                                <div class="dc-aula-locked">
-                                                    <div class="dc-aula-skeleton" aria-hidden="true">
-                                                        <div class="dc-skel-bar" style="width: 65%;"></div>
-                                                        <div class="dc-skel-bar" style="width: 45%;"></div>
-                                                        <div class="dc-skel-box"></div>
-                                                        <div class="dc-skel-bar" style="width: 80%;"></div>
-                                                        <div class="dc-skel-bar" style="width: 55%;"></div>
-                                                        <div class="dc-skel-box" style="height: 110px;"></div>
-                                                    </div>
-                                                    <div class="dc-aula-overlay">
-                                                        <div class="dc-lock-card">
-                                                            <div class="dc-lock-icon">
-                                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                                                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                                                </svg>
-                                                            </div>
-                                                            <h6 class="fw-bold text-dark mb-1">Contenido disponible próximamente</h6>
-                                                            <p class="small text-secondary mb-0">
-                                                                El profesor está preparando los recursos de esta aula. Tu inscripción y horario siguen activos.
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            {% endif %}
-                                        </div>
-                                        <div class="modal-footer bg-light">
-                                            <button type="button" class="btn btn-dc-outline btn-sm px-3 w-100 w-sm-auto" data-bs-dismiss="modal">Cerrar aula</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        {% endif %}
-                    {% endfor %}
-                {% else %}
-                    <div class="col-12">
-                        <div class="dc-panel p-4 text-center">
-                            <p class="text-secondary mb-0">Aún no te has inscrito en ningún curso. Selecciona un bloque en el catálogo inferior para comenzar.</p>
-                        </div>
+                  <div class="dc-course-body">
+                    <h3 class="dc-course-title">{{ curso.nombre }}</h3>
+                    <div class="mb-3" style="font-size: 0.83rem; color: var(--dc-muted);">
+                      Prof. {{ curso.profesor.nombre }}
                     </div>
-                {% endif %}
-            </div>
-        </section>
 
-        <!-- CATÁLOGO ACADÉMICO -->
-        <section id="catalogo">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-4 pb-2 border-bottom">
-                <div>
-                    <span class="dc-kicker-dark">Inscripciones</span>
-                    <h2 class="h4 fw-bold text-dark mb-0">Catálogo académico</h2>
-                </div>
-                <p class="small text-secondary mb-0">Selecciona el bloque horario de tu preferencia e inscríbete.</p>
-            </div>
-
-            <div class="row g-3 g-md-4">
-                {% for curso in cursos %}
-                    <div class="col-12 col-sm-6 col-xl-4">
-                        <article class="dc-course-card h-100 d-flex flex-column">
-                            {% if curso.imagen %}
-                                <img src="{{ curso.imagen }}" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
-                            {% elif "Tendencias" in curso.nombre %}
-                                <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
-                            {% elif "Bases" in curso.nombre %}
-                                <img src="https://images.unsplash.com/photo-1544383835-bda2bc66a55d?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
-                            {% elif "Introducción" in curso.nombre %}
-                                <img src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
-                            {% elif "Programación" in curso.nombre %}
-                                <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
-                            {% elif "Estructura" in curso.nombre %}
-                                <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
-                            {% elif "Multimedia" in curso.nombre %}
-                                <img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
+                    <!-- Horarios inscritos del alumno con opción de cancelar -->
+                    <div class="d-flex flex-column gap-2 mb-3">
+                      {% for ins in curso.mis_inscripciones %}
+                        <div class="dc-turno-row">
+                          <span class="dc-mono" style="color: var(--dc-ink);">
+                            {% if ins.horario_elegido %}
+                              {{ ins.horario_elegido.get_dia_display }} · {{ ins.horario_elegido.hora_inicio|time:"H:i" }}–{{ ins.horario_elegido.hora_fin|time:"H:i" }}
                             {% else %}
-                                <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80" class="dc-course-img" alt="{{ curso.nombre }}" loading="lazy">
+                              Turno general
                             {% endif %}
-
-                            <div class="p-3 p-sm-4 d-flex flex-column flex-grow-1">
-                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                                    <h3 class="h5 fw-bold text-dark mb-0">{{ curso.nombre }}</h3>
-                                    {% if curso.cupos_disponibles > 0 %}
-                                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 flex-shrink-0">
-                                            {{ curso.cupos_disponibles }} cupos
-                                        </span>
-                                    {% else %}
-                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 flex-shrink-0">
-                                            Agotado
-                                        </span>
-                                    {% endif %}
-                                </div>
-
-                                <p class="small text-secondary mb-3">{{ curso.descripcion }}</p>
-
-                                <div class="small text-secondary border-top pt-3 mb-3">
-                                    {% if curso.proposito %}
-                                        <p class="mb-1"><strong class="text-dark">Propósito:</strong> {{ curso.proposito }}</p>
-                                    {% endif %}
-                                    <p class="mb-0"><strong class="text-dark">Profesor:</strong> {{ curso.profesor.nombre }}</p>
-                                </div>
-
-                                <div class="mt-auto">
-                                    <form action="" method="POST">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="accion" value="inscribir">
-
-                                        {% if curso.cupos_disponibles > 0 %}
-                                            <div class="mb-3">
-                                                <label for="horario_{{ curso.id }}" class="form-label small fw-semibold text-dark">Bloque horario</label>
-                                                <select name="horario_id" id="horario_{{ curso.id }}" class="form-select" style="min-height: 44px;" required>
-                                                    <option value="" selected disabled>Selecciona un bloque</option>
-                                                    {% for h in curso.horarios.all %}
-                                                        <option value="{{ h.id }}">{{ h.get_dia_display }} ({{ h.hora_inicio|time:"H:i" }} – {{ h.hora_fin|time:"H:i" }})</option>
-                                                    {% empty %}
-                                                        <option value="" disabled>No hay horarios definidos</option>
-                                                    {% endfor %}
-                                                </select>
-                                            </div>
-                                            <button type="submit" class="btn btn-dc-primary btn-sm w-100 py-2">Inscribirme</button>
-                                        {% else %}
-                                            <button type="button" class="btn btn-secondary btn-sm w-100 py-2" disabled>Sin cupos disponibles</button>
-                                        {% endif %}
-                                    </form>
-                                </div>
-                            </div>
-                        </article>
+                          </span>
+                          <form method="post" action="{% url 'inicio' %}" class="m-0"
+                                onsubmit="return confirm('¿Seguro que deseas retirar este turno de {{ curso.nombre|escapejs }}?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="accion" value="cancelar">
+                            <input type="hidden" name="inscripcion_id" value="{{ ins.id }}">
+                            <button type="submit" class="dc-turno-cancel" title="Retirar turno" aria-label="Retirar turno">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                          </form>
+                        </div>
+                      {% endfor %}
                     </div>
-                {% empty %}
-                    <div class="col-12 py-5 text-center">
-                        <p class="text-secondary mb-0">No hay cursos disponibles en este momento.</p>
+
+                    <div class="mt-auto pt-2">
+                      <button type="button"
+                              class="dc-btn dc-btn-primary w-100 dc-btn-sm"
+                              data-bs-toggle="modal"
+                              data-bs-target="#modalAula{{ curso.id }}">
+                        <span>Entrar al aula virtual</span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                      </button>
                     </div>
-                {% endfor %}
-            </div>
-        </section>
+                  </div>
+                </article>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="dc-surface-card p-4 p-md-5 text-center">
+          <span class="dc-icon-circle mb-3" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+          </span>
+          <h3 class="fw-bold mb-1" style="font-size: 1.15rem;">Aún no tienes materias inscritas</h3>
+          <p class="mb-3" style="color: var(--dc-muted); font-size: 0.92rem;">
+            Explora el catálogo de tecnología abajo, selecciona un bloque horario y reserva tu cupo.
+          </p>
+          <a href="#catalogo" class="dc-btn dc-btn-primary dc-btn-sm">Explorar catálogo</a>
+        </div>
+      {% endif %}
     </div>
+  </section>
+
+  <!-- CATÁLOGO COMPLETO PARA INSCRIPCIÓN -->
+  <section id="catalogo" class="pb-5">
+    <div class="container">
+      <div class="dc-catalog-toolbar">
+        <div>
+          <span class="dc-pill dc-pill-indigo mb-2">Tecnología · Catálogo</span>
+          <h2 class="fw-bold mb-0" style="font-size: 1.45rem; letter-spacing: -0.025em;">
+            Cursos disponibles para inscripción
+          </h2>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="dc-search-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="search" id="dcCatalogSearch" placeholder="Buscar materia o profesor..." aria-label="Buscar materia o profesor">
+          </div>
+          <button type="button" class="dc-filter-toggle" id="dcFilterCupos" aria-pressed="false">
+            <span style="width:8px;height:8px;border-radius:50%;background:currentColor;"></span>
+            <span>Solo con cupos</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-4" id="dcCatalogGrid">
+        {% for curso in cursos %}
+          <div class="col-md-6 col-lg-4 dc-catalog-item dc-reveal"
+               data-search="{{ curso.nombre|lower }} {{ curso.profesor.nombre|lower }}"
+               data-cupos="{{ curso.cupos_disponibles }}">
+            <article class="dc-surface-card dc-spotlight dc-hover-lift dc-course-card h-100">
+              <div class="dc-course-media">
+                {% if curso.imagen %}
+                  <img src="{{ curso.imagen }}" alt="Portada de {{ curso.nombre }}" loading="lazy">
+                {% else %}
+                  <div class="dc-course-fallback" aria-hidden="true">
+                    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                  </div>
+                {% endif %}
+
+                {% if curso.id in mis_inscripciones_ids %}
+                  <span class="dc-glass-pill dc-media-badge-tl" style="background: rgba(79, 70, 229, 0.86);">
+                    ✓ Inscrito
+                  </span>
+                {% else %}
+                  <span class="dc-glass-pill dc-media-badge-tl">Tecnología</span>
+                {% endif %}
+
+                <span class="dc-glass-pill dc-mono dc-media-badge-tr">
+                  {% if curso.cupos_disponibles > 0 %}
+                    {{ curso.cupos_disponibles }} cupos
+                  {% else %}
+                    Sin cupos
+                  {% endif %}
+                </span>
+              </div>
+
+              <div class="dc-course-body">
+                <h3 class="dc-course-title">{{ curso.nombre }}</h3>
+                <div class="mb-2" style="font-size: 0.82rem; color: var(--dc-muted);">
+                  Prof. {{ curso.profesor.nombre }}
+                </div>
+                <p class="dc-course-desc">{{ curso.descripcion }}</p>
+
+                <div class="mt-auto pt-2">
+                  {% if curso.horarios.all %}
+                    <form method="post" action="{% url 'inicio' %}">
+                      {% csrf_token %}
+                      <label for="horario-{{ curso.id }}" class="dc-field-label" style="font-size: 0.78rem; color: var(--dc-muted);">
+                        Selecciona un bloque horario
+                      </label>
+                      <select name="horario_id" id="horario-{{ curso.id }}" class="dc-select mb-2" style="min-height: 42px; font-size: 0.86rem;" required {% if curso.cupos_disponibles == 0 %}disabled{% endif %}>
+                        <option value="" disabled selected>Elige día y hora...</option>
+                        {% for h in curso.horarios.all %}
+                          <option value="{{ h.id }}" {% if h.id in mis_horarios_ids %}disabled{% endif %}>
+                            {{ h.get_dia_display }} · {{ h.hora_inicio|time:"H:i" }} – {{ h.hora_fin|time:"H:i" }}{% if h.id in mis_horarios_ids %} (Ya inscrito){% endif %}
+                          </option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit"
+                              class="dc-btn dc-btn-primary w-100 dc-btn-sm"
+                              {% if curso.cupos_disponibles == 0 %}disabled{% endif %}>
+                        {% if curso.cupos_disponibles == 0 %}Cupos agotados{% else %}Inscribirme{% endif %}
+                      </button>
+                    </form>
+                  {% else %}
+                    <div class="text-center py-2 px-3 rounded-pill" style="background: var(--dc-canvas); font-size: 0.82rem; color: var(--dc-muted);">
+                      Horarios próximamente
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div id="dcCatalogEmpty" class="dc-surface-card p-4 text-center mt-3 d-none">
+        <p class="mb-0" style="color: var(--dc-muted);">No encontramos materias que coincidan con tu búsqueda.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MODALES DE AULA VIRTUAL (SOLO CURSOS INSCRITOS)
+  ========================================================= -->
+  {% for curso in cursos %}
+    {% if curso.id in mis_inscripciones_ids %}
+      <div class="modal fade dc-aula-modal"
+           id="modalAula{{ curso.id }}"
+           tabindex="-1"
+           aria-labelledby="modalAulaLabel{{ curso.id }}"
+           aria-hidden="true"
+           data-curso-id="{{ curso.id }}"
+           data-latido-url="{% url 'aula_latido' curso.id %}"
+           data-salir-url="{% url 'aula_salir' curso.id %}">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header">
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <h5 class="modal-title fw-bold mb-0" id="modalAulaLabel{{ curso.id }}">
+                  Aula virtual · {{ curso.nombre }}
+                </h5>
+                <span class="dc-pill dc-aula-status-pill"
+                      style="{% if curso.aula_visible %}background: rgba(16,185,129,0.18); color: #34D399; border: 1px solid rgba(16,185,129,0.3);{% else %}background: rgba(245,158,11,0.18); color: #FBBF24; border: 1px solid rgba(245,158,11,0.3);{% endif %}">
+                  {% if curso.aula_visible %}
+                    <span class="dc-live-dot"></span> En vivo
+                  {% else %}
+                    En preparación
+                  {% endif %}
+                </span>
+              </div>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <div class="modal-body">
+              <!-- Estado: Aula oculta -->
+              <div class="dc-aula-oculta text-center py-5 {% if curso.aula_visible %}d-none{% endif %}">
+                <span class="dc-icon-circle mb-3" style="width: 56px; height: 56px;">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </span>
+                <h4 class="fw-bold mb-2">Contenido disponible próximamente</h4>
+                <p class="mb-0 mx-auto" style="max-width: 440px; color: var(--dc-muted);">
+                  El profesor está preparando los materiales de esta sesión. Mantén esta ventana o vuelve más tarde.
+                </p>
+              </div>
+
+              <!-- Estado: Aula visible -->
+              <div class="dc-aula-activa d-flex flex-column gap-4 {% if not curso.aula_visible %}d-none{% endif %}">
+                <!-- Descripción y propósito -->
+                <div class="d-flex flex-column gap-1">
+                  <p class="mb-1" style="font-size: 0.94rem; color: var(--dc-ink-secondary);">
+                    <strong class="text-dark">Descripción:</strong>
+                    <span class="js-aula-descripcion">{{ curso.descripcion }}</span>
+                  </p>
+                  <p class="mb-0 js-aula-proposito-wrap {% if not curso.proposito %}d-none{% endif %}" style="font-size: 0.92rem; color: var(--dc-ink-secondary);">
+                    <strong class="text-dark">Propósito:</strong>
+                    <span class="js-aula-proposito">{{ curso.proposito }}</span>
+                  </p>
+                </div>
+
+                <!-- Google Meet -->
+                <div class="dc-meet-banner d-flex flex-wrap align-items-center justify-content-between gap-3 js-aula-meet-wrap {% if not curso.link_meet %}d-none{% endif %}">
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="dc-icon-circle" style="background: #FFFFFF; box-shadow: var(--dc-shadow-sm);">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>
+                    </span>
+                    <div>
+                      <div class="fw-bold" style="font-size: 0.98rem;">Sesión de clase en vivo</div>
+                      <div style="font-size: 0.84rem; color: var(--dc-ink-secondary);">Conéctate a la sala oficial de Google Meet</div>
+                    </div>
+                  </div>
+                  <a href="{{ curso.link_meet|default:'#' }}" target="_blank" rel="noopener noreferrer" class="dc-btn dc-btn-primary dc-btn-sm js-aula-meet-link">
+                    <span>Unirse a Meet</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                  </a>
+                </div>
+
+                <!-- Avisos del profesor en tiempo real -->
+                <div class="dc-aviso-box">
+                  <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="dc-avatar-circle" style="width: 30px; height: 30px; font-size: 0.72rem;">
+                        {{ curso.profesor.nombre|slice:":2"|upper }}
+                      </span>
+                      <span class="fw-bold" style="font-size: 0.94rem;">Avisos del profesor</span>
+                    </div>
+                    <span class="dc-pill dc-pill-indigo" style="font-size: 0.72rem;">Actualización automática</span>
+                  </div>
+
+                  <div class="js-aula-avisos">
+                    {% for aviso in curso.avisos.all|slice:":10" %}
+                      <div class="dc-aviso-item">
+                        <div style="font-size: 0.9rem; color: var(--dc-ink); white-space: pre-line;">{{ aviso.mensaje }}</div>
+                        <div class="dc-mono mt-1" style="font-size: 0.74rem; color: var(--dc-muted);">
+                          {{ aviso.profesor.nombre }} · {{ aviso.creado_en|date:"d/m/Y H:i" }}
+                        </div>
+                      </div>
+                    {% empty %}
+                      <div style="font-size: 0.87rem; color: var(--dc-muted);">
+                        Sin avisos recientes por el momento.
+                      </div>
+                    {% endfor %}
+                  </div>
+                </div>
+
+                <!-- Contenido bibliográfico -->
+                <div class="dc-biblio-box d-flex flex-wrap align-items-center justify-content-between gap-3 js-aula-biblio-wrap {% if not curso.contenido_bibliografico %}d-none{% endif %}">
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="dc-icon-circle dc-icon-circle--sm" style="background: #FFFFFF; border: 1px solid var(--dc-border);">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                    </span>
+                    <div>
+                      <div class="fw-semibold" style="font-size: 0.92rem;">Contenido bibliográfico y guías</div>
+                      <div style="font-size: 0.8rem; color: var(--dc-muted);">Documentación oficial y lecturas de apoyo</div>
+                    </div>
+                  </div>
+                  <a href="{{ curso.contenido_bibliografico|default:'#' }}" target="_blank" rel="noopener noreferrer" class="dc-btn dc-btn-outline dc-btn-sm js-aula-biblio-link">
+                    Abrir recurso
+                  </a>
+                </div>
+
+                <!-- Clases grabadas: Video YouTube grande, ancho completo y centrado -->
+                <div class="js-aula-video-wrap {% if not curso.video_youtube %}d-none{% endif %}">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h6 class="fw-bold mb-0" style="font-size: 0.96rem;">Clases grabadas</h6>
+                    <span class="dc-mono" style="font-size: 0.75rem; color: var(--dc-muted);">Vista amplia 16:9</span>
+                  </div>
+                  <div class="dc-yt-wrapper">
+                    <div class="dc-yt-stage js-aula-video-stage" data-raw-video="{{ curso.video_youtube|default:''|escape }}">
+                      {% if curso.video_youtube %}
+                        {{ curso.video_youtube|safe }}
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="modal-footer border-top" style="background: var(--dc-canvas); padding: 0.9rem 1.5rem;">
+              <button type="button" class="dc-btn dc-btn-outline dc-btn-sm" data-bs-dismiss="modal">Cerrar aula</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  {% endfor %}
 {% endif %}
+
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    (function () {
-        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  (function () {
+    /* =========================================================
+       1. CARRUSEL DE TECNOLOGÍA (VISITANTE)
+    ========================================================= */
+    const track = document.getElementById('dcTechCarousel');
+    if (track) {
+      const prevBtn = document.getElementById('dcCarouselPrev');
+      const nextBtn = document.getElementById('dcCarouselNext');
+      const dotsWrap = document.getElementById('dcCarouselDots');
+      const slides = Array.from(track.querySelectorAll('.dc-carousel-slide'));
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // 1. Splash de bienvenida (solo invitados, 1 vez por sesión)
-        const splash = document.getElementById("dcSplash");
-        if (splash && !reducedMotion && !sessionStorage.getItem("dc_splash_seen")) {
-            splash.classList.remove("is-hidden");
-            sessionStorage.setItem("dc_splash_seen", "1");
-            setTimeout(() => splash.classList.add("is-hidden"), 850);
+      const stepSize = () => {
+        if (!slides.length) return 340;
+        return slides[0].getBoundingClientRect().width + 20;
+      };
+
+      const renderDots = () => {
+        if (!dotsWrap || slides.length <= 1) return;
+        dotsWrap.innerHTML = '';
+        slides.forEach((_, idx) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'dc-carousel-dot' + (idx === 0 ? ' is-active' : '');
+          dot.setAttribute('aria-label', 'Ir al curso ' + (idx + 1));
+          dot.addEventListener('click', () => {
+            track.scrollTo({ left: idx * stepSize(), behavior: 'smooth' });
+          });
+          dotsWrap.appendChild(dot);
+        });
+      };
+
+      const syncDots = () => {
+        if (!dotsWrap) return;
+        const dots = dotsWrap.querySelectorAll('.dc-carousel-dot');
+        if (!dots.length) return;
+        const idx = Math.min(dots.length - 1, Math.max(0, Math.round(track.scrollLeft / stepSize())));
+        dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
+      };
+
+      const advance = (dir) => {
+        const maxScroll = track.scrollWidth - track.clientWidth - 8;
+        if (dir > 0 && track.scrollLeft >= maxScroll) {
+          track.scrollTo({ left: 0, behavior: 'smooth' });
+        } else if (dir < 0 && track.scrollLeft <= 8) {
+          track.scrollTo({ left: maxScroll, behavior: 'smooth' });
+        } else {
+          track.scrollBy({ left: dir * stepSize(), behavior: 'smooth' });
         }
+      };
 
-        // 2. Revelación al hacer scroll (IntersectionObserver nativo)
-        const revealEls = document.querySelectorAll(".dc-reveal");
-        if (revealEls.length) {
-            if (reducedMotion || !("IntersectionObserver" in window)) {
-                revealEls.forEach((el) => el.classList.add("is-visible"));
-            } else {
-                const observer = new IntersectionObserver(
-                    (entries, obs) => {
-                        entries.forEach((entry) => {
-                            if (entry.isIntersecting) {
-                                entry.target.classList.add("is-visible");
-                                obs.unobserve(entry.target);
-                            }
-                        });
-                    },
-                    { threshold: 0.12 }
-                );
-                revealEls.forEach((el) => observer.observe(el));
-            }
-        }
+      renderDots();
+      prevBtn?.addEventListener('click', () => advance(-1));
+      nextBtn?.addEventListener('click', () => advance(1));
+      track.addEventListener('scroll', syncDots, { passive: true });
 
-        // 3. Modales de aula virtual: YouTube + latido en vivo (8s) + avisos + bloqueo/desbloqueo en tiempo real
-        const getCookie = (name) => {
-            const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
-            return match ? decodeURIComponent(match[2]) : "";
-        };
+      /* Auto-avance suave que pausa al interactuar */
+      if (!reducedMotion && slides.length > 1) {
+        let timer = setInterval(() => advance(1), 5200);
+        const pause = () => { clearInterval(timer); timer = null; };
+        const resume = () => { if (!timer) timer = setInterval(() => advance(1), 5200); };
+        track.addEventListener('mouseenter', pause);
+        track.addEventListener('mouseleave', resume);
+        track.addEventListener('touchstart', pause, { passive: true });
+        track.addEventListener('focusin', pause);
+        track.addEventListener('focusout', resume);
+      }
+    }
 
-        const escaparHtml = (texto) => {
-            const div = document.createElement("div");
-            div.textContent = texto || "";
-            return div.innerHTML;
-        };
+    /* =========================================================
+       2. BUSCADOR Y FILTRO RÁPIDO DEL CATÁLOGO (ESTUDIANTE)
+    ========================================================= */
+    const searchInput = document.getElementById('dcCatalogSearch');
+    const cuposBtn = document.getElementById('dcFilterCupos');
+    const catalogItems = Array.from(document.querySelectorAll('.dc-catalog-item'));
+    const emptyState = document.getElementById('dcCatalogEmpty');
 
-        const htmlBloqueado = `
-            <div class="dc-aula-locked">
-                <div class="dc-aula-skeleton" aria-hidden="true">
-                    <div class="dc-skel-bar" style="width: 65%;"></div>
-                    <div class="dc-skel-bar" style="width: 45%;"></div>
-                    <div class="dc-skel-box"></div>
-                    <div class="dc-skel-bar" style="width: 80%;"></div>
-                    <div class="dc-skel-bar" style="width: 55%;"></div>
-                    <div class="dc-skel-box" style="height: 110px;"></div>
-                </div>
-                <div class="dc-aula-overlay">
-                    <div class="dc-lock-card">
-                        <div class="dc-lock-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                            </svg>
-                        </div>
-                        <h6 class="fw-bold text-dark mb-1">Contenido disponible próximamente</h6>
-                        <p class="small text-secondary mb-0">
-                            El profesor está preparando los recursos de esta aula. Tu inscripción y horario siguen activos.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        `;
+    if (searchInput && catalogItems.length) {
+      let soloCupos = false;
 
-        const badgeEnVivo = `
-            <span class="badge bg-success bg-opacity-25 text-white border border-success border-opacity-50 d-inline-flex align-items-center gap-1" style="font-size: 0.7rem;">
-                <span class="dc-dot-online" style="width:7px;height:7px;"></span> En vivo
-            </span>
-        `;
+      const applyFilters = () => {
+        const q = (searchInput.value || '').trim().toLowerCase();
+        let visibleCount = 0;
 
-        const badgeEnPreparacion = `
-            <span class="badge bg-secondary bg-opacity-50 text-white border border-light border-opacity-25" style="font-size: 0.7rem;">
-                En preparación
-            </span>
-        `;
-
-        const construirHtmlContenido = (cursoId, c) => {
-            const propositoHtml = c.proposito
-                ? `<p class="small text-secondary mb-3"><strong class="text-dark">Propósito:</strong> ${escaparHtml(c.proposito)}</p>`
-                : "";
-
-            const meetHtml = c.link_meet
-                ? `<a href="${escaparHtml(c.link_meet)}" target="_blank" rel="noopener noreferrer" class="btn btn-dc-primary btn-sm px-3">Unirse a Meet</a>`
-                : `<span class="badge text-bg-secondary align-self-start align-self-sm-center">Sala aún no asignada</span>`;
-
-            const biblioHtml = c.contenido_bibliografico
-                ? `<div class="p-3 border rounded-2 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
-                        <div>
-                            <div class="fw-semibold small text-dark">Documentación y enlace de referencia</div>
-                            <div class="small text-secondary">Guía oficial o material complementario de la unidad.</div>
-                        </div>
-                        <a href="${escaparHtml(c.contenido_bibliografico)}" target="_blank" rel="noopener noreferrer" class="btn btn-dc-outline btn-sm px-3">Abrir recurso</a>
-                   </div>`
-                : `<p class="small text-secondary fst-italic mb-4">No hay contenido bibliográfico cargado todavía.</p>`;
-
-            const videoHtml = c.video_youtube
-                ? `<div class="ratio ratio-16x9 rounded-2 overflow-hidden border bg-dark dc-video-frame">${c.video_youtube}</div>`
-                : `<p class="small text-secondary fst-italic mb-0">No hay clases grabadas disponibles.</p>`;
-
-            return `
-                <p class="small text-secondary mb-2"><strong class="text-dark">Descripción:</strong> ${escaparHtml(c.descripcion)}</p>
-                ${propositoHtml}
-                <hr>
-                <div class="p-3 rounded-2 border d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4" style="background-color: var(--dc-accent-soft); border-color: #99f6e4 !important;">
-                    <div>
-                        <h6 class="fw-bold text-dark mb-1">Sesión de clase en vivo</h6>
-                        <p class="small text-secondary mb-0">Conéctate a la sala oficial de Google Meet.</p>
-                    </div>
-                    ${meetHtml}
-                </div>
-                <h6 class="fw-bold text-dark mb-2">Avisos del profesor</h6>
-                <div data-avisos-lista="${cursoId}" class="d-flex flex-column gap-2 mb-4"></div>
-                <h6 class="fw-bold text-dark mb-2">Contenido bibliográfico</h6>
-                ${biblioHtml}
-                <h6 class="fw-bold text-dark mb-2">Clases grabadas</h6>
-                ${videoHtml}
-            `;
-        };
-
-        const firmasAvisos = {};
-        let salidaActivaUrl = null;
-
-        const renderizarAvisos = (cursoId, avisos) => {
-            const contenedor = document.querySelector(`[data-avisos-lista="${cursoId}"]`);
-            if (!contenedor) return;
-
-            const nuevaFirma = avisos.map((a) => `${a.id}:${a.mensaje}`).join("|");
-            if (firmasAvisos[cursoId] === nuevaFirma) return;
-
-            const idsPrevios = new Set(
-                Array.from(contenedor.querySelectorAll("[data-aviso-id]")).map((el) => el.dataset.avisoId)
-            );
-            firmasAvisos[cursoId] = nuevaFirma;
-
-            if (!avisos.length) {
-                contenedor.innerHTML = '<p class="small text-secondary fst-italic mb-0">El profesor aún no ha publicado avisos.</p>';
-                return;
-            }
-
-            contenedor.innerHTML = avisos
-                .map((a) => {
-                    const esNuevo = idsPrevios.size > 0 && !idsPrevios.has(String(a.id));
-                    return `
-                        <div class="dc-aviso-box ${esNuevo ? "dc-aviso-nuevo" : ""}" data-aviso-id="${a.id}">
-                            <div class="small text-dark">${escaparHtml(a.mensaje)}</div>
-                            <div class="text-muted mt-1" style="font-size: 0.74rem;">
-                                ${escaparHtml(a.profesor)} · ${escaparHtml(a.fecha)}
-                            </div>
-                        </div>
-                    `;
-                })
-                .join("");
-        };
-
-        const notificarSalida = (url) => {
-            if (!url) return;
-            const csrf = getCookie("csrftoken");
-            if (navigator.sendBeacon) {
-                const formData = new FormData();
-                formData.append("csrfmiddlewaretoken", csrf);
-                navigator.sendBeacon(url, formData);
-            } else {
-                fetch(url, {
-                    method: "POST",
-                    headers: { "X-CSRFToken": csrf },
-                    keepalive: true,
-                }).catch(() => {});
-            }
-        };
-
-        document.querySelectorAll(".dc-aula-modal").forEach((modalEl) => {
-            const cursoId = modalEl.dataset.cursoId;
-            const latidoUrl = modalEl.dataset.latidoUrl;
-            const salirUrl = modalEl.dataset.salirUrl;
-            const bodyEl = modalEl.querySelector("[data-aula-body]");
-            const badgeEl = modalEl.querySelector("[data-aula-badge]");
-            let intervalo = null;
-
-            const enviarLatido = () => {
-                if (!latidoUrl) return;
-                fetch(latidoUrl, {
-                    method: "POST",
-                    headers: { "X-CSRFToken": getCookie("csrftoken") },
-                })
-                    .then((res) => (res.ok ? res.json() : null))
-                    .then((data) => {
-                        if (!data || !data.ok) return;
-
-                        const eraVisible = modalEl.dataset.aulaVisible === "true";
-                        const esVisibleAhora = Boolean(data.aula_visible);
-
-                        // Si el profesor cambió la visibilidad en vivo:
-                        if (eraVisible !== esVisibleAhora) {
-                            modalEl.dataset.aulaVisible = String(esVisibleAhora);
-                            if (esVisibleAhora && data.contenido) {
-                                if (badgeEl) badgeEl.innerHTML = badgeEnVivo;
-                                if (bodyEl) bodyEl.innerHTML = construirHtmlContenido(cursoId, data.contenido);
-                                firmasAvisos[cursoId] = "";
-                            } else {
-                                if (badgeEl) badgeEl.innerHTML = badgeEnPreparacion;
-                                if (bodyEl) bodyEl.innerHTML = htmlBloqueado;
-                            }
-                        }
-
-                        if (esVisibleAhora && Array.isArray(data.avisos)) {
-                            renderizarAvisos(cursoId, data.avisos);
-                        }
-                    })
-                    .catch(() => {});
-            };
-
-            modalEl.addEventListener("shown.bs.modal", () => {
-                salidaActivaUrl = salirUrl;
-                enviarLatido();
-                intervalo = setInterval(enviarLatido, 8000);
-            });
-
-            modalEl.addEventListener("hidden.bs.modal", () => {
-                if (intervalo) {
-                    clearInterval(intervalo);
-                    intervalo = null;
-                }
-                notificarSalida(salirUrl);
-                if (salidaActivaUrl === salirUrl) salidaActivaUrl = null;
-
-                // Detener reproducción de YouTube al cerrar el modal
-                modalEl.querySelectorAll("iframe").forEach((iframe) => {
-                    const src = iframe.src;
-                    iframe.src = src;
-                });
-            });
+        catalogItems.forEach((item) => {
+          const haystack = item.dataset.search || '';
+          const cupos = parseInt(item.dataset.cupos || '0', 10);
+          const matchText = !q || haystack.includes(q);
+          const matchCupos = !soloCupos || cupos > 0;
+          const show = matchText && matchCupos;
+          item.classList.toggle('d-none', !show);
+          if (show) visibleCount++;
         });
 
-        window.addEventListener("pagehide", () => {
-            if (salidaActivaUrl) {
-                notificarSalida(salidaActivaUrl);
-                salidaActivaUrl = null;
+        emptyState?.classList.toggle('d-none', visibleCount > 0);
+      };
+
+      searchInput.addEventListener('input', applyFilters);
+      cuposBtn?.addEventListener('click', () => {
+        soloCupos = !soloCupos;
+        cuposBtn.classList.toggle('is-active', soloCupos);
+        cuposBtn.setAttribute('aria-pressed', String(soloCupos));
+        applyFilters();
+      });
+    }
+
+    /* =========================================================
+       3. LATIDO EN VIVO DEL AULA VIRTUAL (CADA 8 SEGUNDOS)
+    ========================================================= */
+    const getCsrf = () => {
+      const m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+      return m ? decodeURIComponent(m[1]) : '';
+    };
+
+    const escapeHtml = (str) => String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+    const activeIntervals = new Map();
+    let currentOpenSalirUrl = null;
+
+    const sendSalir = (url) => {
+      if (!url) return;
+      fetch(url, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCsrf() },
+        credentials: 'same-origin',
+        keepalive: true,
+      }).catch(() => {});
+    };
+
+    document.querySelectorAll('.dc-aula-modal').forEach((modalEl) => {
+      const cursoId = modalEl.dataset.cursoId;
+      const latidoUrl = modalEl.dataset.latidoUrl;
+      const salirUrl = modalEl.dataset.salirUrl;
+
+      const tick = () => {
+        fetch(latidoUrl, {
+          method: 'POST',
+          headers: { 'X-CSRFToken': getCsrf(), 'Accept': 'application/json' },
+          credentials: 'same-origin',
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            if (!data || !data.ok) return;
+
+            const activa = modalEl.querySelector('.dc-aula-activa');
+            const oculta = modalEl.querySelector('.dc-aula-oculta');
+            const statusPill = modalEl.querySelector('.dc-aula-status-pill');
+
+            if (!data.aula_visible) {
+              activa?.classList.add('d-none');
+              oculta?.classList.remove('d-none');
+              if (statusPill) {
+                statusPill.innerHTML = 'En preparación';
+                statusPill.style.background = 'rgba(245,158,11,0.18)';
+                statusPill.style.color = '#FBBF24';
+                statusPill.style.borderColor = 'rgba(245,158,11,0.3)';
+              }
+              return;
             }
-        });
-    })();
+
+            activa?.classList.remove('d-none');
+            oculta?.classList.add('d-none');
+            if (statusPill) {
+              statusPill.innerHTML = '<span class="dc-live-dot"></span> En vivo';
+              statusPill.style.background = 'rgba(16,185,129,0.18)';
+              statusPill.style.color = '#34D399';
+              statusPill.style.borderColor = 'rgba(16,185,129,0.3)';
+            }
+
+            /* Contenido dinámico */
+            const c = data.contenido || {};
+            const descEl = modalEl.querySelector('.js-aula-descripcion');
+            if (descEl && typeof c.descripcion === 'string') descEl.textContent = c.descripcion;
+
+            const propWrap = modalEl.querySelector('.js-aula-proposito-wrap');
+            const propEl = modalEl.querySelector('.js-aula-proposito');
+            if (propWrap && propEl) {
+              propEl.textContent = c.proposito || '';
+              propWrap.classList.toggle('d-none', !c.proposito);
+            }
+
+            const meetWrap = modalEl.querySelector('.js-aula-meet-wrap');
+            const meetLink = modalEl.querySelector('.js-aula-meet-link');
+            if (meetWrap && meetLink) {
+              meetWrap.classList.toggle('d-none', !c.link_meet);
+              if (c.link_meet) meetLink.href = c.link_meet;
+            }
+
+            const biblioWrap = modalEl.querySelector('.js-aula-biblio-wrap');
+            const biblioLink = modalEl.querySelector('.js-aula-biblio-link');
+            if (biblioWrap && biblioLink) {
+              biblioWrap.classList.toggle('d-none', !c.contenido_bibliografico);
+              if (c.contenido_bibliografico) biblioLink.href = c.contenido_bibliografico;
+            }
+
+            /* Video YouTube: solo actualiza si cambió el iframe para no cortar la reproducción */
+            const vidWrap = modalEl.querySelector('.js-aula-video-wrap');
+            const vidStage = modalEl.querySelector('.js-aula-video-stage');
+            if (vidWrap && vidStage) {
+              const incoming = (c.video_youtube || '').trim();
+              vidWrap.classList.toggle('d-none', !incoming);
+              if (incoming !== (vidStage.dataset.rawVideo || '').trim()) {
+                vidStage.dataset.rawVideo = incoming;
+                vidStage.innerHTML = incoming;
+              }
+            }
+
+            /* Avisos en tiempo real */
+            const avisosBox = modalEl.querySelector('.js-aula-avisos');
+            if (avisosBox && Array.isArray(data.avisos)) {
+              if (!data.avisos.length) {
+                avisosBox.innerHTML = '<div style="font-size:0.87rem;color:var(--dc-muted);">Sin avisos recientes por el momento.</div>';
+              } else {
+                avisosBox.innerHTML = data.avisos.map((a) => `
+                  <div class="dc-aviso-item">
+                    <div style="font-size:0.9rem;color:var(--dc-ink);white-space:pre-line;">${escapeHtml(a.mensaje)}</div>
+                    <div class="dc-mono mt-1" style="font-size:0.74rem;color:var(--dc-muted);">${escapeHtml(a.profesor)} · ${escapeHtml(a.fecha)}</div>
+                  </div>
+                `).join('');
+              }
+            }
+          })
+          .catch(() => {});
+      };
+
+      modalEl.addEventListener('shown.bs.modal', () => {
+        currentOpenSalirUrl = salirUrl;
+        tick();
+        if (activeIntervals.has(cursoId)) clearInterval(activeIntervals.get(cursoId));
+        activeIntervals.set(cursoId, setInterval(tick, 8000));
+      });
+
+      modalEl.addEventListener('hidden.bs.modal', () => {
+        if (activeIntervals.has(cursoId)) {
+          clearInterval(activeIntervals.get(cursoId));
+          activeIntervals.delete(cursoId);
+        }
+        currentOpenSalirUrl = null;
+        sendSalir(salirUrl);
+      });
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (currentOpenSalirUrl) sendSalir(currentOpenSalirUrl);
+    });
+  })();
 </script>
 {% endblock %}
