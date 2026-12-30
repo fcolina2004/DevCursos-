@@ -1,64 +1,300 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+{% block title %}{{ titulo }} · DevCursos{% endblock %}
 
-{% block title %}{{ titulo }} | DevCursos{% endblock %}
+{% block extra_css %}
+<style>
+  .dc-form-header {
+    background: var(--dc-surface);
+    border-bottom: 1px solid var(--dc-border);
+    padding: 2rem 0 1.85rem;
+  }
+
+  /* Estiliza automáticamente cualquier widget generado por Django */
+  .dc-django-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  .dc-django-field select,
+  .dc-django-field textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.65rem 0.95rem;
+    font-family: var(--dc-font-sans);
+    font-size: 0.94rem;
+    color: var(--dc-ink);
+    background: #FFFFFF;
+    border: 1px solid var(--dc-border-strong);
+    border-radius: var(--dc-radius-md);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .dc-django-field textarea {
+    min-height: 110px;
+    resize: vertical;
+  }
+
+  .dc-django-field input:focus,
+  .dc-django-field select:focus,
+  .dc-django-field textarea:focus {
+    outline: none;
+    border-color: var(--dc-accent);
+    box-shadow: 0 0 0 4px var(--dc-accent-ring);
+  }
+
+  .dc-field-help {
+    font-size: 0.78rem;
+    color: var(--dc-muted);
+    margin-top: 0.3rem;
+  }
+
+  .dc-field-error {
+    font-size: 0.8rem;
+    color: var(--dc-danger-ink);
+    margin-top: 0.3rem;
+  }
+
+  /* Switch accesible vinculado al checkbox de aula_visible */
+  .dc-check-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.15rem;
+    border-radius: 16px;
+    background: var(--dc-canvas);
+    border: 1px solid var(--dc-border);
+    cursor: pointer;
+  }
+
+  .dc-check-switch input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 46px;
+    height: 26px;
+    border-radius: var(--dc-radius-pill);
+    background: #CBD5E1;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.22s ease;
+  }
+
+  .dc-check-switch input[type="checkbox"]::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+    transition: transform 0.22s var(--dc-ease);
+  }
+
+  .dc-check-switch input[type="checkbox"]:checked {
+    background: var(--dc-live);
+  }
+
+  .dc-check-switch input[type="checkbox"]:checked::after {
+    transform: translateX(20px);
+  }
+
+  /* Tarjeta de vista previa de portada */
+  .dc-preview-cover {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #12121C 0%, #1F1D3A 55%, #312E81 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(199, 210, 254, 0.65);
+    border: 1px solid var(--dc-border);
+  }
+
+  .dc-preview-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="bg-white border-bottom">
-    <div class="container-fluid px-3 px-lg-5 py-4 d-flex justify-content-between align-items-center gap-2">
-        <div>
-            <span class="dc-kicker-dark">Gestión de materias</span>
-            <h1 class="h4 fw-bold text-dark mb-0">{{ titulo }}</h1>
+<section class="dc-form-header">
+  <div class="container">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <span class="dc-pill dc-pill-indigo">Gestión de materia</span>
+          {% if es_edicion %}
+            <span class="dc-pill dc-pill-muted dc-mono">{{ inscritos_activos }} inscritos activos</span>
+          {% endif %}
         </div>
-        <a href="{% url 'profesor_panel' %}" class="btn btn-dc-outline btn-sm px-3">← Volver</a>
-    </div>
-</div>
+        <h1 class="fw-bold mb-1" style="font-size: clamp(1.55rem, 2.6vw, 2.1rem); letter-spacing: -0.03em;">
+          {{ titulo }}
+        </h1>
+        <p class="mb-0" style="color: var(--dc-muted); font-size: 0.93rem;">
+          Define la información pública del curso, la portada y los recursos de su aula virtual.
+        </p>
+      </div>
 
-<div class="container-fluid px-3 px-lg-5 py-4 py-lg-5">
-    <div class="dc-panel p-3 p-sm-4 mx-auto" style="max-width: 760px;">
-        {% if es_edicion %}
-            <div class="alert alert-light border small mb-4">
-                Actualmente hay <strong>{{ inscritos_activos }}</strong> inscripciones activas en esta materia. Los cupos disponibles reflejan los puestos restantes para nuevos ingresos.
-            </div>
+      <div class="d-flex flex-wrap gap-2">
+        {% if es_edicion and curso %}
+          <a href="{% url 'profesor_horarios' curso.id %}" class="dc-btn dc-btn-outline dc-btn-sm">Horarios</a>
+          <a href="{% url 'profesor_inscritos' curso.id %}" class="dc-btn dc-btn-soft dc-btn-sm">Inscritos y avisos</a>
         {% endif %}
-
-        <form method="POST" novalidate>
-            {% csrf_token %}
-
-            {% for field in form %}
-                {% if field.name == 'aula_visible' %}
-                    <div class="p-3 bg-light border rounded-2 mb-3">
-                        <div class="form-check form-switch m-0">
-                            {{ field }}
-                            <label for="{{ field.id_for_label }}" class="form-check-label small fw-semibold text-dark">
-                                {{ field.label }}
-                            </label>
-                        </div>
-                        {% if field.help_text %}
-                            <div class="form-text small text-muted mt-1">{{ field.help_text }}</div>
-                        {% endif %}
-                        {% if field.errors %}
-                            <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
-                        {% endif %}
-                    </div>
-                {% else %}
-                    <div class="mb-3">
-                        <label for="{{ field.id_for_label }}" class="form-label small fw-semibold text-dark">{{ field.label }}</label>
-                        {{ field }}
-                        {% if field.help_text %}
-                            <div class="form-text small text-muted">{{ field.help_text }}</div>
-                        {% endif %}
-                        {% if field.errors %}
-                            <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
-                        {% endif %}
-                    </div>
-                {% endif %}
-            {% endfor %}
-
-            <div class="d-flex flex-wrap gap-2 mt-4">
-                <button type="submit" class="btn btn-dc-primary px-4">Guardar materia</button>
-                <a href="{% url 'profesor_panel' %}" class="btn btn-dc-outline px-4">Cancelar</a>
-            </div>
-        </form>
+        <a href="{% url 'profesor_panel' %}" class="dc-btn dc-btn-outline dc-btn-sm">← Volver al panel</a>
+      </div>
     </div>
-</div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="mb-4 p-3 rounded-4" style="background: var(--dc-danger-soft); border: 1px solid #FECACA; color: var(--dc-danger-ink); font-size: 0.9rem;" role="alert">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <div class="row g-4 align-items-start">
+        <!-- Columna principal del formulario -->
+        <div class="col-lg-8 d-flex flex-column gap-4">
+          <!-- Sección 1: Datos generales -->
+          <div class="dc-surface-card p-4 dc-reveal">
+            <div class="d-flex align-items-center gap-3 mb-4">
+              <span class="dc-icon-circle" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              </span>
+              <div>
+                <h2 class="fw-bold mb-0" style="font-size: 1.1rem;">Información del curso</h2>
+                <p class="mb-0" style="font-size: 0.84rem; color: var(--dc-muted);">Datos visibles en el catálogo y en las tarjetas de estudiantes.</p>
+              </div>
+            </div>
+
+            <div class="row g-3">
+              {% for field in form %}
+                {% if field.name == 'nombre' or field.name == 'cupos_disponibles' or field.name == 'cupos_totales' or field.name == 'descripcion' or field.name == 'proposito' or field.name == 'imagen' %}
+                  <div class="{% if field.name == 'nombre' %}col-md-8{% elif field.name == 'cupos_disponibles' or field.name == 'cupos_totales' %}col-md-4{% else %}col-12{% endif %} dc-django-field">
+                    <label for="{{ field.id_for_label }}" class="dc-field-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="dc-field-help">{{ field.help_text }}</div>{% endif %}
+                    {% for err in field.errors %}<div class="dc-field-error">{{ err }}</div>{% endfor %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Sección 2: Aula virtual y recursos -->
+          <div class="dc-surface-card p-4 dc-reveal" style="--dc-delay: 80ms;">
+            <div class="d-flex align-items-center gap-3 mb-4">
+              <span class="dc-icon-circle" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>
+              </span>
+              <div>
+                <h2 class="fw-bold mb-0" style="font-size: 1.1rem;">Aula virtual y recursos</h2>
+                <p class="mb-0" style="font-size: 0.84rem; color: var(--dc-muted);">Enlace de Google Meet, material bibliográfico y clase grabada de YouTube.</p>
+              </div>
+            </div>
+
+            <div class="row g-3">
+              {% for field in form %}
+                {% if field.name == 'aula_visible' %}
+                  <div class="col-12">
+                    <label for="{{ field.id_for_label }}" class="dc-check-switch">
+                      <div>
+                        <div class="fw-semibold" style="font-size: 0.94rem;">{{ field.label }}</div>
+                        {% if field.help_text %}
+                          <div style="font-size: 0.8rem; color: var(--dc-muted);">{{ field.help_text }}</div>
+                        {% endif %}
+                      </div>
+                      {{ field }}
+                    </label>
+                    {% for err in field.errors %}<div class="dc-field-error">{{ err }}</div>{% endfor %}
+                  </div>
+                {% elif field.name != 'nombre' and field.name != 'cupos_disponibles' and field.name != 'cupos_totales' and field.name != 'descripcion' and field.name != 'proposito' and field.name != 'imagen' %}
+                  <div class="col-12 dc-django-field">
+                    <label for="{{ field.id_for_label }}" class="dc-field-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="dc-field-help">{{ field.help_text }}</div>{% endif %}
+                    {% for err in field.errors %}<div class="dc-field-error">{{ err }}</div>{% endfor %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna lateral: Vista previa en vivo y guardar -->
+        <div class="col-lg-4 d-flex flex-column gap-3 dc-reveal" style="--dc-delay: 120ms;">
+          <div class="dc-surface-card p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="fw-bold" style="font-size: 0.95rem;">Vista previa de portada</span>
+              <span class="dc-mono" style="font-size: 0.74rem; color: var(--dc-muted);">16:9</span>
+            </div>
+
+            <div class="dc-preview-cover mb-3" id="dcCoverPreview">
+              {% if curso and curso.imagen %}
+                <img src="{{ curso.imagen }}" alt="Vista previa de portada">
+              {% else %}
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+              {% endif %}
+            </div>
+
+            <div style="font-size: 0.82rem; color: var(--dc-muted); line-height: 1.55;">
+              Esta imagen se mostrará tanto en el carrusel público como en el panel de <strong>Mis cursos inscritos</strong> del estudiante.
+            </div>
+          </div>
+
+          <div class="dc-surface-card p-4">
+            <button type="submit" class="dc-btn dc-btn-primary w-100 mb-2">
+              {% if es_edicion %}Guardar cambios{% else %}Publicar materia{% endif %}
+            </button>
+            <a href="{% url 'profesor_panel' %}" class="dc-btn dc-btn-outline w-100 dc-btn-sm">
+              Cancelar
+            </a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const imgInput = document.querySelector('input[name="imagen"]');
+    const preview = document.getElementById('dcCoverPreview');
+    if (!imgInput || !preview) return;
+
+    const fallbackSvg = '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>';
+
+    const updateCover = () => {
+      const url = (imgInput.value || '').trim();
+      if (!url) {
+        preview.innerHTML = fallbackSvg;
+        return;
+      }
+      const img = new Image();
+      img.alt = 'Vista previa de portada';
+      img.onload = () => {
+        preview.innerHTML = '';
+        preview.appendChild(img);
+      };
+      img.onerror = () => {
+        preview.innerHTML = fallbackSvg;
+      };
+      img.src = url;
+    };
+
+    imgInput.addEventListener('change', updateCover);
+    imgInput.addEventListener('blur', updateCover);
+  })();
+</script>
 {% endblock %}
