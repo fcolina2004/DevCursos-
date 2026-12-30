@@ -1,574 +1,997 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="DevCursos: plataforma de formación tecnológica gratuita con gestión de horarios, control de cupos y aula virtual.">
-    <meta property="og:title" content="DevCursos — Formación Tecnológica">
-    <meta property="og:description" content="Cursos gratuitos con horarios estructurados, control de cupos y aula virtual.">
-    <meta property="og:type" content="website">
-    <title>{% block title %}DevCursos{% endblock %}</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>{% block title %}DevCursos · Plataforma de formación tecnológica{% endblock %}</title>
 
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%231e293b'/%3E%3Cstop offset='100%25' stop-color='%23090d16'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='12' y='12' width='232' height='232' rx='44' fill='url(%23g)' stroke='%23334155' stroke-width='2'/%3E%3Ccircle cx='48' cy='46' r='5' fill='%23475569'/%3E%3Ccircle cx='66' cy='46' r='5' fill='%230f766e'/%3E%3Cline x1='86' y1='46' x2='208' y2='46' stroke='%231e293b' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M104 92 L58 128 L104 164' fill='none' stroke='%23f8fafc' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='144' y1='84' x2='114' y2='172' stroke='%232dd4bf' stroke-width='16' stroke-linecap='round'/%3E%3Cpath d='M158 92 L204 128 L158 164' fill='none' stroke='%23f8fafc' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='58' y1='202' x2='152' y2='202' stroke='%230f766e' stroke-width='8' stroke-linecap='round'/%3E%3Crect x='166' y='196' width='32' height='12' rx='3' fill='%232dd4bf'/%3E%3C/svg%3E">
+  <!-- Tipografía 2026: Plus Jakarta Sans + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <style>
-        :root {
-            --dc-ink: #0f172a;
-            --dc-ink-soft: #334155;
-            --dc-muted: #64748b;
-            --dc-surface: #ffffff;
-            --dc-canvas: #f4f5f7;
-            --dc-border: #e2e8f0;
-            --dc-accent: #0f766e;
-            --dc-accent-hover: #115e59;
-            --dc-accent-soft: #f0fdfa;
-            --dc-teal-bright: #2dd4bf;
-            --dc-nav-offset: 76px;
-        }
+  <style>
+    :root {
+      /* Paleta Carbón Editorial + Índigo Eléctrico */
+      --dc-dark: #0B0B0F;
+      --dc-dark-elevated: #14141C;
+      --dc-dark-border: rgba(255, 255, 255, 0.09);
 
-        html {
-            overflow-x: clip;
-            scroll-behavior: smooth;
-        }
+      --dc-accent: #4F46E5;
+      --dc-accent-hover: #4338CA;
+      --dc-accent-soft: #EEF2FF;
+      --dc-accent-ring: rgba(79, 70, 229, 0.22);
+      --dc-lavender: #818CF8;
 
-        body {
-            min-height: 100vh;
-            min-height: 100dvh;
-            display: flex;
-            flex-direction: column;
-            background-color: var(--dc-canvas);
-            color: var(--dc-ink-soft);
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            overflow-x: clip;
-            -webkit-font-smoothing: antialiased;
-        }
+      --dc-canvas: #F8F8FA;
+      --dc-surface: #FFFFFF;
+      --dc-border: #E6E7EE;
+      --dc-border-strong: #D4D6E2;
 
-        main {
-            flex: 1 0 auto;
-        }
+      --dc-ink: #0F111A;
+      --dc-ink-secondary: #4B5063;
+      --dc-muted: #71768A;
 
-        section[id] {
-            scroll-margin-top: var(--dc-nav-offset);
-        }
+      --dc-live: #10B981;
+      --dc-live-soft: #ECFDF5;
+      --dc-live-ink: #047857;
+      --dc-warn: #F59E0B;
+      --dc-warn-soft: #FFFBEB;
+      --dc-danger: #EF4444;
+      --dc-danger-soft: #FEF2F2;
 
-        a:focus-visible,
-        button:focus-visible,
-        input:focus-visible,
-        select:focus-visible,
-        textarea:focus-visible {
-            outline: 2px solid var(--dc-accent);
-            outline-offset: 2px;
-        }
+      /* Geometría y curvas */
+      --dc-radius-xl: 24px;
+      --dc-radius-lg: 18px;
+      --dc-radius-md: 14px;
+      --dc-radius-pill: 9999px;
 
-        /* Barra superior de progreso de lectura (2px en #2dd4bf) */
-        .dc-read-progress {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 0%;
-            height: 2px;
-            background-color: var(--dc-teal-bright);
-            z-index: 1080;
-            pointer-events: none;
-            transition: width 0.08s linear;
-        }
+      /* Sombras bicapa */
+      --dc-shadow-sm: 0 1px 2px rgba(11, 11, 15, 0.04), 0 4px 14px rgba(11, 11, 15, 0.03);
+      --dc-shadow-md: 0 4px 12px rgba(11, 11, 15, 0.06), 0 14px 32px rgba(11, 11, 15, 0.06);
+      --dc-shadow-lg: 0 12px 28px rgba(11, 11, 15, 0.14), 0 28px 64px rgba(11, 11, 15, 0.16);
 
-        @media (prefers-reduced-motion: reduce) {
-            html {
-                scroll-behavior: auto;
-            }
-            *, *::before, *::after {
-                animation-duration: 0.01ms !important;
-                transition-duration: 0.01ms !important;
-                scroll-behavior: auto !important;
-            }
-            .dc-reveal {
-                opacity: 1 !important;
-                transform: none !important;
-            }
-        }
+      /* Tipografía */
+      --dc-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --dc-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-        .dc-navbar {
-            background-color: var(--dc-ink);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            padding-top: 0.65rem;
-            padding-bottom: 0.65rem;
-        }
+      /* Layout */
+      --dc-nav-h: 72px;
+      --dc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-        .dc-brand-mark {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 34px;
-            height: 34px;
-            flex-shrink: 0;
-        }
+    *, *::before, *::after { box-sizing: border-box; }
 
-        .dc-brand-mark svg {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
 
-        .dc-nav-link {
-            color: rgba(255, 255, 255, 0.85);
-            font-size: 0.92rem;
-            font-weight: 500;
-            padding: 0.5rem 0.75rem;
-            min-height: 44px;
-            display: inline-flex;
-            align-items: center;
-            text-decoration: none;
-            transition: color 0.15s ease;
-        }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: var(--dc-font-sans);
+      background-color: var(--dc-canvas);
+      color: var(--dc-ink);
+      overflow-x: hidden;
+    }
 
-        .dc-nav-link:hover,
-        .dc-nav-link:focus-visible {
-            color: #ffffff;
-        }
+    main.dc-main {
+      flex: 1 0 auto;
+    }
 
-        .btn-dc-primary {
-            background-color: var(--dc-accent);
-            border: 1px solid var(--dc-accent);
-            color: #ffffff;
-            font-weight: 600;
-            border-radius: 6px;
-            min-height: 42px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.35rem;
-            line-height: 1.2;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-        }
+    .dc-mono {
+      font-family: var(--dc-font-mono);
+      font-variant-numeric: tabular-nums;
+    }
 
-        .btn-dc-primary:hover,
-        .btn-dc-primary:focus-visible {
-            background-color: var(--dc-accent-hover);
-            border-color: var(--dc-accent-hover);
-            color: #ffffff;
-        }
+    /* Accesibilidad: foco visible nítido */
+    :focus-visible {
+      outline: 2px solid var(--dc-lavender);
+      outline-offset: 2px;
+    }
 
-        .btn-dc-outline {
-            background-color: transparent;
-            border: 1px solid var(--dc-border);
-            color: var(--dc-ink);
-            font-weight: 600;
-            border-radius: 6px;
-            min-height: 42px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.35rem;
-            line-height: 1.2;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-        }
+    /* =========================================================
+       NAVBAR SUPERIOR STICKY TRANSLÚCIDO
+    ========================================================= */
+    .dc-navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1030;
+      height: var(--dc-nav-h);
+      background: rgba(11, 11, 15, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--dc-dark-border);
+      transition: background 0.25s var(--dc-ease), border-color 0.25s var(--dc-ease);
+    }
 
-        .btn-dc-outline:hover,
-        .btn-dc-outline:focus-visible {
-            background-color: #f8fafc;
-            border-color: #94a3b8;
-            color: var(--dc-ink);
-        }
+    .dc-navbar-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
 
-        .dc-hero-band {
-            background-color: var(--dc-ink);
-            color: #ffffff;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
+    .dc-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 1.12rem;
+      letter-spacing: -0.03em;
+    }
 
-        .dc-kicker {
-            display: inline-block;
-            font-size: 0.72rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--dc-teal-bright);
-        }
+    .dc-brand:hover { color: #FFFFFF; }
 
-        .dc-kicker-dark {
-            display: inline-block;
-            font-size: 0.72rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--dc-accent);
-        }
+    .dc-brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 30%, rgba(129, 140, 248, 0.28), rgba(79, 70, 229, 0.14));
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      box-shadow: 0 0 20px rgba(79, 70, 229, 0.28);
+      transition: transform 0.25s var(--dc-ease), box-shadow 0.25s var(--dc-ease);
+    }
 
-        .dc-course-card {
-            background-color: var(--dc-surface);
-            border: 1px solid var(--dc-border);
-            border-radius: 10px;
-            overflow: hidden;
-            transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
-        }
+    .dc-brand:hover .dc-brand-badge {
+      transform: scale(1.06) rotate(-4deg);
+      box-shadow: 0 0 26px rgba(129, 140, 248, 0.45);
+    }
 
-        @media (hover: hover) and (pointer: fine) {
-            .dc-course-card:hover {
-                border-color: #94a3b8;
-                transform: translateY(-3px);
-                box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
-            }
-        }
+    .dc-brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--dc-lavender);
+      display: inline-block;
+      margin-left: -4px;
+      margin-top: 6px;
+    }
 
-        .dc-course-img {
-            width: 100%;
-            height: 176px;
-            object-fit: cover;
-            display: block;
-            background-color: #e2e8f0;
-        }
+    .dc-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
 
-        @media (min-width: 768px) {
-            .dc-course-img {
-                height: 200px;
-            }
-        }
+    .dc-nav-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0 0.9rem;
+      border-radius: var(--dc-radius-pill);
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: color 0.2s var(--dc-ease), background 0.2s var(--dc-ease);
+    }
 
-        .dc-panel {
-            background-color: var(--dc-surface);
-            border: 1px solid var(--dc-border);
-            border-radius: 10px;
-        }
+    .dc-nav-link:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.06);
+    }
 
-        .dc-avatar {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            object-fit: cover;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, #0f766e, #1e293b);
-            color: #ffffff;
-            font-weight: 700;
-            font-size: 0.8rem;
-            flex-shrink: 0;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
+    .dc-nav-link.is-active {
+      color: #FFFFFF;
+      font-weight: 600;
+    }
 
-        .dc-avatar-lg {
-            width: 72px;
-            height: 72px;
-            font-size: 1.5rem;
-        }
+    .dc-nav-link.is-active::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 4px;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 2.5px;
+      border-radius: var(--dc-radius-pill);
+      background: var(--dc-lavender);
+      box-shadow: 0 0 10px var(--dc-lavender);
+    }
 
-        /* Presencia en línea */
-        .dc-dot-online {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background-color: #22c55e;
-            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
-            display: inline-block;
-            flex-shrink: 0;
-        }
+    .dc-nav-link--prof {
+      color: #A5B4FC;
+    }
 
-        .dc-dot-offline {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background-color: #cbd5e1;
-            display: inline-block;
-            flex-shrink: 0;
-        }
+    .dc-nav-link--prof:hover,
+    .dc-nav-link--prof.is-active {
+      color: #C7D2FE;
+      background: rgba(79, 70, 229, 0.16);
+    }
 
-        .dc-video-frame iframe,
-        .dc-video-frame video {
-            width: 100% !important;
-            height: 100% !important;
-            max-width: 100% !important;
-            border: 0;
-            display: block;
-        }
+    .dc-nav-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--dc-accent), var(--dc-lavender));
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.28);
+    }
 
-        .modal {
-            overflow-x: clip;
-        }
+    /* =========================================================
+       BOTONES, PÍLDORAS Y ELEMENTOS CIRCULARES
+    ========================================================= */
+    .dc-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      padding: 0.62rem 1.3rem;
+      border-radius: var(--dc-radius-pill);
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s var(--dc-ease), background 0.2s var(--dc-ease),
+                  box-shadow 0.2s var(--dc-ease), border-color 0.2s var(--dc-ease),
+                  color 0.2s var(--dc-ease);
+    }
 
-        .dc-auth-shell {
-            min-height: calc(100vh - 64px);
-            min-height: calc(100dvh - 64px);
-        }
+    .dc-btn:active {
+      transform: scale(0.98);
+    }
 
-        .dc-auth-media {
-            background-size: cover;
-            background-position: center;
-            min-height: 280px;
-        }
+    .dc-btn-primary {
+      background: var(--dc-accent);
+      color: #FFFFFF;
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.28);
+    }
 
-        .dc-form-control,
-        .dc-auth-form input[type="text"],
-        .dc-auth-form input[type="email"],
-        .dc-auth-form input[type="password"] {
-            display: block;
-            width: 100%;
-            padding: 0.7rem 0.85rem;
-            min-height: 44px;
-            font-size: 1rem;
-            line-height: 1.45;
-            color: var(--dc-ink);
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-        }
+    .dc-btn-primary:hover {
+      background: var(--dc-accent-hover);
+      color: #FFFFFF;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(79, 70, 229, 0.38);
+    }
 
-        @media (min-width: 992px) {
-            .dc-form-control,
-            .dc-auth-form input[type="text"],
-            .dc-auth-form input[type="email"],
-            .dc-auth-form input[type="password"] {
-                font-size: 0.95rem;
-            }
-        }
+    .dc-btn-ghost-dark {
+      background: rgba(255, 255, 255, 0.06);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
 
-        .dc-form-control:focus,
-        .dc-auth-form input[type="text"]:focus,
-        .dc-auth-form input[type="email"]:focus,
-        .dc-auth-form input[type="password"]:focus {
-            background-color: #ffffff;
-            border-color: var(--dc-accent);
-            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
-            outline: 0;
-        }
+    .dc-btn-ghost-dark:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
 
-        .dc-req-list {
-            background-color: #f8fafc;
-            border: 1px solid var(--dc-border);
-            border-radius: 6px;
-            padding: 0.75rem 0.9rem;
-            font-size: 0.82rem;
-            color: var(--dc-muted);
-        }
+    .dc-btn-outline {
+      background: var(--dc-surface);
+      color: var(--dc-ink);
+      border-color: var(--dc-border-strong);
+    }
 
-        .dc-req-list ul {
-            margin: 0.35rem 0 0;
-            padding-left: 1.15rem;
-        }
+    .dc-btn-outline:hover {
+      background: var(--dc-canvas);
+      border-color: var(--dc-accent);
+      color: var(--dc-accent);
+    }
 
-        /* Floating Glass Dock moderno para móvil */
-        .dc-mobile-dock {
-            position: fixed;
-            bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-            left: 50%;
-            transform: translateX(-50%);
-            width: calc(100% - 28px);
-            max-width: 400px;
-            z-index: 1035;
-            background: rgba(15, 23, 42, 0.88);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 999px;
-            padding: 6px 8px;
-            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.32);
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            gap: 4px;
-        }
+    .dc-btn-soft {
+      background: var(--dc-accent-soft);
+      color: var(--dc-accent);
+    }
 
-        .dc-mobile-dock a {
-            color: rgba(255, 255, 255, 0.72);
-            text-decoration: none;
-            font-size: 0.7rem;
-            font-weight: 600;
-            padding: 6px 12px;
-            border-radius: 999px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 2px;
-            flex: 1 1 0;
-            transition: background-color 0.18s ease, color 0.18s ease;
-            white-space: nowrap;
-        }
+    .dc-btn-soft:hover {
+      background: #E0E7FF;
+      color: var(--dc-accent-hover);
+    }
 
-        .dc-mobile-dock a svg {
-            width: 18px;
-            height: 18px;
-            display: block;
-        }
+    .dc-btn-danger-soft {
+      background: var(--dc-danger-soft);
+      color: #B91C1C;
+      border-color: #FECACA;
+    }
 
-        .dc-mobile-dock a.dc-dock-active,
-        .dc-mobile-dock a:active {
-            background-color: rgba(45, 212, 191, 0.18);
-            color: var(--dc-teal-bright);
-        }
+    .dc-btn-danger-soft:hover {
+      background: #FEE2E2;
+      color: #991B1B;
+    }
 
-        .dc-desktop-pill {
-            position: fixed;
-            right: 1.25rem;
-            bottom: 1.25rem;
-            z-index: 1030;
-            background-color: var(--dc-ink);
-            color: #ffffff;
-            border: 1px solid rgba(45, 212, 191, 0.35);
-            border-radius: 999px;
-            padding: 0.5rem 1rem;
-            font-size: 0.82rem;
-            font-weight: 600;
-            text-decoration: none;
-            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
-            transition: transform 0.15s ease, background-color 0.15s ease;
-        }
+    .dc-btn-sm {
+      min-height: 38px;
+      padding: 0.42rem 1rem;
+      font-size: 0.84rem;
+    }
 
-        .dc-desktop-pill:hover {
-            background-color: var(--dc-accent);
-            color: #ffffff;
-            transform: translateY(-2px);
-        }
+    .dc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.34rem 0.85rem;
+      border-radius: var(--dc-radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
 
-        .dc-footer {
-            background-color: var(--dc-surface);
-            border-top: 1px solid var(--dc-border);
-            color: var(--dc-muted);
-            font-size: 0.85rem;
-            padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
-        }
+    .dc-pill-indigo {
+      background: var(--dc-accent-soft);
+      color: var(--dc-accent);
+      border: 1px solid rgba(79, 70, 229, 0.14);
+    }
 
-        {% if user.is_authenticated %}
-        @media (max-width: 991.98px) {
-            body {
-                padding-bottom: 84px;
-            }
-        }
-        {% endif %}
-    </style>
-    {% block extra_css %}{% endblock %}
+    .dc-pill-dark {
+      background: rgba(129, 140, 248, 0.14);
+      color: #C7D2FE;
+      border: 1px solid rgba(129, 140, 248, 0.25);
+    }
+
+    .dc-pill-live {
+      background: var(--dc-live-soft);
+      color: var(--dc-live-ink);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+    }
+
+    .dc-icon-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--dc-accent-soft);
+      color: var(--dc-accent);
+      flex-shrink: 0;
+    }
+
+    .dc-icon-circle--sm {
+      width: 34px;
+      height: 34px;
+    }
+
+    .dc-avatar-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #4F46E5, #818CF8);
+      flex-shrink: 0;
+    }
+
+    /* Pulso vivo (Live Beacon) */
+    .dc-live-dot {
+      position: relative;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--dc-live);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dc-live-dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.45);
+      animation: dc-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes dc-ping {
+      0% { transform: scale(0.75); opacity: 0.85; }
+      75%, 100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    /* =========================================================
+       FONDOS OSCUROS CON ÓRBITAS CIRCULARES Y AURORA ÍNDIGO
+    ========================================================= */
+    .dc-orbit-bg {
+      position: relative;
+      background-color: var(--dc-dark);
+      color: #FFFFFF;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    /* Dot-grid sutil */
+    .dc-orbit-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 26px 26px;
+      mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, #000 55%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, #000 55%, transparent 100%);
+    }
+
+    /* Halos radiales suaves */
+    .dc-orbit-bg::after {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle 420px at 78% 28%, rgba(79, 70, 229, 0.26), transparent 70%),
+        radial-gradient(circle 340px at 14% 82%, rgba(129, 140, 248, 0.16), transparent 72%);
+      animation: dc-aurora 16s ease-in-out infinite alternate;
+    }
+
+    @keyframes dc-aurora {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-18px, 12px, 0) scale(1.04); }
+    }
+
+    /* Anillos orbitales decorativos */
+    .dc-orbit-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(129, 140, 248, 0.13);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .dc-orbit-ring::before {
+      content: "";
+      position: absolute;
+      top: 18%;
+      right: -4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--dc-lavender);
+      box-shadow: 0 0 14px var(--dc-lavender);
+    }
+
+    /* Tarjetas Glassmorphic sobre oscuro */
+    .dc-glass-card {
+      background: rgba(20, 20, 28, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--dc-radius-xl);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+    }
+
+    /* Tarjetas sobre claro + Efecto Spotlight */
+    .dc-surface-card {
+      position: relative;
+      background: var(--dc-surface);
+      border: 1px solid var(--dc-border);
+      border-radius: var(--dc-radius-lg);
+      box-shadow: var(--dc-shadow-sm);
+      transition: transform 0.28s var(--dc-ease), box-shadow 0.28s var(--dc-ease),
+                  border-color 0.28s var(--dc-ease);
+    }
+
+    .dc-surface-card.dc-spotlight {
+      overflow: hidden;
+    }
+
+    .dc-surface-card.dc-spotlight::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      background: radial-gradient(
+        260px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(79, 70, 229, 0.09),
+        transparent 70%
+      );
+    }
+
+    .dc-surface-card.dc-spotlight:hover::before {
+      opacity: 1;
+    }
+
+    .dc-surface-card.dc-hover-lift:hover {
+      transform: translateY(-4px);
+      border-color: rgba(79, 70, 229, 0.32);
+      box-shadow: var(--dc-shadow-md);
+    }
+
+    /* =========================================================
+       CAMPOS DE FORMULARIO + TOGGLE DE CONTRASEÑA CENTRALIZADO
+    ========================================================= */
+    .dc-field-label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--dc-ink);
+      margin-bottom: 0.42rem;
+    }
+
+    .dc-input,
+    .dc-select,
+    .dc-textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 0.65rem 0.95rem;
+      font-family: var(--dc-font-sans);
+      font-size: 0.94rem;
+      color: var(--dc-ink);
+      background: #FFFFFF;
+      border: 1px solid var(--dc-border-strong);
+      border-radius: var(--dc-radius-md);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .dc-input:hover,
+    .dc-select:hover,
+    .dc-textarea:hover {
+      border-color: #B4B8CE;
+    }
+
+    .dc-input:focus,
+    .dc-select:focus,
+    .dc-textarea:focus {
+      outline: none;
+      border-color: var(--dc-accent);
+      box-shadow: 0 0 0 4px var(--dc-accent-ring);
+    }
+
+    .dc-input::placeholder,
+    .dc-textarea::placeholder {
+      color: #9CA1B4;
+    }
+
+    .dc-pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .dc-pw-wrap .dc-input,
+    .dc-pw-wrap input {
+      padding-right: 3.1rem;
+    }
+
+    .dc-pw-toggle {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--dc-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .dc-pw-toggle:hover {
+      background: var(--dc-accent-soft);
+      color: var(--dc-accent);
+    }
+
+    /* =========================================================
+       ANIMACIONES DE ENTRADA ESCALONADA (REVEAL)
+    ========================================================= */
+    .dc-reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      filter: blur(4px);
+      transition: opacity 0.55s var(--dc-ease), transform 0.55s var(--dc-ease), filter 0.55s var(--dc-ease);
+      transition-delay: var(--dc-delay, 0ms);
+    }
+
+    .dc-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    /* =========================================================
+       ALERTAS / TOASTS DE DJANGO MESSAGES
+    ========================================================= */
+    .dc-toast-stack {
+      position: fixed;
+      top: calc(var(--dc-nav-h) + 14px);
+      right: 18px;
+      z-index: 1080;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      width: min(410px, calc(100vw - 32px));
+      pointer-events: none;
+    }
+
+    .dc-toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.9rem 1rem;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--dc-border);
+      box-shadow: var(--dc-shadow-md);
+      font-size: 0.89rem;
+      color: var(--dc-ink);
+      animation: dc-toast-in 0.35s var(--dc-ease) forwards;
+    }
+
+    .dc-toast.is-hiding {
+      opacity: 0;
+      transform: translateX(18px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .dc-toast--success { border-left: 4px solid var(--dc-live); }
+    .dc-toast--error,
+    .dc-toast--danger { border-left: 4px solid var(--dc-danger); }
+    .dc-toast--warning { border-left: 4px solid var(--dc-warn); }
+    .dc-toast--info { border-left: 4px solid var(--dc-accent); }
+
+    .dc-toast-close {
+      margin-left: auto;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--dc-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .dc-toast-close:hover {
+      background: var(--dc-canvas);
+      color: var(--dc-ink);
+    }
+
+    @keyframes dc-toast-in {
+      from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* =========================================================
+       FLOATING GLASS DOCK MÓVIL (< 992px)
+    ========================================================= */
+    .dc-mobile-dock {
+      display: none;
+    }
+
+    @media (max-width: 991.98px) {
+      .dc-nav-desktop-only {
+        display: none !important;
+      }
+
+      body.dc-has-dock {
+        padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .dc-mobile-dock {
+        position: fixed;
+        left: 14px;
+        right: 14px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        z-index: 1040;
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        gap: 0.25rem;
+        padding: 0.45rem 0.55rem;
+        border-radius: var(--dc-radius-pill);
+        background: rgba(11, 11, 15, 0.9);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+      }
+
+      .dc-dock-item {
+        flex: 1;
+        min-height: 46px;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        border-radius: var(--dc-radius-pill);
+        color: rgba(255, 255, 255, 0.68);
+        text-decoration: none;
+        font-size: 0.68rem;
+        font-weight: 600;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+
+      .dc-dock-item.is-active {
+        background: rgba(79, 70, 229, 0.28);
+        color: #FFFFFF;
+      }
+    }
+
+    /* =========================================================
+       FOOTER LIMPIO
+    ========================================================= */
+    .dc-footer {
+      border-top: 1px solid var(--dc-border);
+      background: var(--dc-surface);
+      padding: 1.6rem 0;
+      font-size: 0.85rem;
+      color: var(--dc-muted);
+    }
+
+    /* =========================================================
+       RESPETO A PREFERS-REDUCED-MOTION
+    ========================================================= */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .dc-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+      }
+    }
+  </style>
+
+  {% block extra_css %}{% endblock %}
 </head>
-<body>
-    <div id="dcReadProgress" class="dc-read-progress" aria-hidden="true"></div>
+<body class="{% if user.is_authenticated %}dc-has-dock{% endif %}">
 
-    <nav class="navbar navbar-expand-lg navbar-dark dc-navbar sticky-top">
-        <div class="container-fluid px-3 px-lg-5">
-            <a class="navbar-brand fw-bold d-flex align-items-center gap-2 m-0" href="{% url 'inicio' %}">
-                <span class="dc-brand-mark" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Logo DevCursos">
-                        <defs>
-                            <linearGradient id="dc-frame" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#1e293b"/>
-                                <stop offset="100%" stop-color="#090d16"/>
-                            </linearGradient>
-                        </defs>
-                        <rect x="12" y="12" width="232" height="232" rx="44" fill="url(#dc-frame)" stroke="#334155" stroke-width="2"/>
-                        <circle cx="48" cy="46" r="5" fill="#475569"/>
-                        <circle cx="66" cy="46" r="5" fill="#0f766e"/>
-                        <line x1="86" y1="46" x2="208" y2="46" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M104 92 L58 128 L104 164" fill="none" stroke="#f8fafc" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-                        <line x1="144" y1="84" x2="114" y2="172" stroke="#2dd4bf" stroke-width="16" stroke-linecap="round"/>
-                        <path d="M158 92 L204 128 L158 164" fill="none" stroke="#f8fafc" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-                        <line x1="58" y1="202" x2="152" y2="202" stroke="#0f766e" stroke-width="8" stroke-linecap="round"/>
-                        <rect x="166" y="196" width="32" height="12" rx="3" fill="#2dd4bf"/>
-                    </svg>
-                </span>
-                <span>Dev<span class="fw-normal text-white-50">Cursos</span></span>
+  <!-- NAVBAR -->
+  <header class="dc-navbar">
+    <div class="container dc-navbar-inner">
+      <a class="dc-brand" href="{% url 'inicio' %}" aria-label="DevCursos Inicio">
+        <span class="dc-brand-badge" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="8 6 2 12 8 18" stroke="#FFFFFF"></polyline>
+            <polyline points="16 6 22 12 16 18" stroke="#FFFFFF"></polyline>
+            <line x1="14" y1="4" x2="10" y2="20" stroke="#818CF8"></line>
+          </svg>
+        </span>
+        <span>DevCursos</span>
+        <span class="dc-brand-dot" aria-hidden="true"></span>
+      </a>
+
+      <!-- Navegación Desktop -->
+      <nav class="dc-nav-links dc-nav-desktop-only" aria-label="Navegación principal">
+        {% if user.is_authenticated %}
+          <a href="{% url 'inicio' %}"
+             class="dc-nav-link {% if request.resolver_match.url_name == 'inicio' %}is-active{% endif %}">
+            Mis cursos
+          </a>
+          <a href="{% url 'inicio' %}#catalogo" class="dc-nav-link">
+            Catálogo
+          </a>
+          {% if user.is_staff or user.profesor %}
+            <a href="{% url 'panel_profesor' %}"
+               class="dc-nav-link dc-nav-link--prof {% if 'profesor' in request.path %}is-active{% endif %}">
+              Panel profesor
             </a>
-
-            <button class="navbar-toggler border-0 p-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir menú de navegación">
-                <span class="navbar-toggler-icon"></span>
+          {% endif %}
+          <a href="{% url 'perfil' %}"
+             class="dc-nav-link {% if request.resolver_match.url_name == 'perfil' %}is-active{% endif %}">
+            <span class="dc-nav-avatar" aria-hidden="true">
+              {{ user.first_name|default:user.username|slice:":1" }}
+            </span>
+            <span>Mi perfil</span>
+          </a>
+          <form method="post" action="{% url 'logout' %}" class="m-0 ms-1">
+            {% csrf_token %}
+            <button type="submit" class="dc-btn dc-btn-ghost-dark dc-btn-sm">
+              Cerrar sesión
             </button>
+          </form>
+        {% else %}
+          <a href="{% url 'inicio' %}#catalogo" class="dc-nav-link">
+            Oferta académica
+          </a>
+          <a href="{% url 'login' %}"
+             class="dc-nav-link {% if request.resolver_match.url_name == 'login' %}is-active{% endif %}">
+            Iniciar sesión
+          </a>
+          <a href="{% url 'registro' %}" class="dc-btn dc-btn-primary dc-btn-sm ms-2">
+            Crear cuenta
+          </a>
+        {% endif %}
+      </nav>
 
-            <div class="collapse navbar-collapse justify-content-end mt-3 mt-lg-0" id="navbarNav">
-                <ul class="navbar-nav align-items-stretch align-items-lg-center gap-1 gap-lg-2">
-                    {% if user.is_authenticated %}
-                        <li class="nav-item">
-                            <a class="dc-nav-link w-100 justify-content-start" href="{% url 'inicio' %}#mis-cursos">Mis cursos</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="dc-nav-link w-100 justify-content-start" href="{% url 'inicio' %}#catalogo">Catálogo</a>
-                        </li>
-                        {% if es_profesor_activo %}
-                            <li class="nav-item">
-                                <a class="dc-nav-link w-100 justify-content-start" style="color: var(--dc-teal-bright);" href="{% url 'profesor_panel' %}">Panel profesor</a>
-                            </li>
-                        {% endif %}
-                        <li class="nav-item">
-                            <a class="dc-nav-link w-100 justify-content-start gap-2" href="{% url 'perfil' %}">
-                                <span>Mi perfil</span>
-                            </a>
-                        </li>
-                        <li class="nav-item ms-lg-2 mt-1 mt-lg-0">
-                            <form action="{% url 'logout' %}" method="POST" class="m-0">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-outline-light btn-sm w-100 w-lg-auto px-3 py-2">Cerrar sesión</button>
-                            </form>
-                        </li>
-                    {% else %}
-                        <li class="nav-item">
-                            <a class="dc-nav-link w-100 justify-content-start" href="{% url 'inicio' %}#oferta-academica">Oferta académica</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="dc-nav-link w-100 justify-content-start" href="{% url 'login' %}">Iniciar sesión</a>
-                        </li>
-                        <li class="nav-item ms-lg-1 mt-1 mt-lg-0">
-                            <a class="btn btn-dc-primary btn-sm w-100 w-lg-auto px-3 py-2" href="{% url 'registro' %}">Crear cuenta</a>
-                        </li>
-                    {% endif %}
-                </ul>
-            </div>
+      <!-- Acción rápida en móvil -->
+      <div class="d-flex d-lg-none align-items-center gap-2">
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'logout' %}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="dc-btn dc-btn-ghost-dark dc-btn-sm">
+              Salir
+            </button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" class="dc-nav-link px-2">Entrar</a>
+          <a href="{% url 'registro' %}" class="dc-btn dc-btn-primary dc-btn-sm">Registro</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- MENSAJES FLASH DE DJANGO -->
+  {% if messages %}
+    <div class="dc-toast-stack" role="status" aria-live="polite">
+      {% for message in messages %}
+        <div class="dc-toast dc-toast--{{ message.tags|default:'info' }}">
+          <div class="flex-grow-1">{{ message }}</div>
+          <button type="button" class="dc-toast-close" aria-label="Cerrar aviso">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div>
-    </nav>
+      {% endfor %}
+    </div>
+  {% endif %}
 
-    <main>
-        {% block content %}{% endblock %}
-    </main>
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="dc-main">
+    {% block content %}{% endblock %}
+  </main>
 
-    {% if user.is_authenticated %}
-        <!-- Floating Glass Dock moderno en móvil -->
-        <nav class="dc-mobile-dock d-lg-none" aria-label="Navegación rápida">
-            <a href="{% url 'inicio' %}#mis-cursos" class="{% if request.resolver_match.url_name == 'inicio' %}dc-dock-active{% endif %}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                <span>Cursos</span>
-            </a>
-            <a href="{% url 'inicio' %}#catalogo">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                <span>Catálogo</span>
-            </a>
-            {% if es_profesor_activo %}
-                <a href="{% url 'profesor_panel' %}" class="{% if 'profesor' in request.resolver_match.url_name %}dc-dock-active{% endif %}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg>
-                    <span>Profesor</span>
-                </a>
-            {% endif %}
-            <a href="{% url 'perfil' %}" class="{% if request.resolver_match.url_name == 'perfil' %}dc-dock-active{% endif %}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                <span>Perfil</span>
-            </a>
-        </nav>
-
-        <!-- Acceso discreto flotante en escritorio -->
-        <a href="{% url 'inicio' %}#mis-cursos" class="dc-desktop-pill d-none d-lg-inline-flex align-items-center gap-2">
-            <span>↑ Mis cursos</span>
-        </a>
-    {% endif %}
-
-    <footer class="dc-footer pt-4">
-        <div class="container-fluid px-3 px-lg-5 d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
-            <span><strong class="text-dark">DevCursos</strong> · Plataforma de formación tecnológica</span>
-            <span>Acceso gratuito con gestión de horarios y aula virtual</span>
+  <!-- FOOTER (ocultable en pantallas split-screen como login/registro) -->
+  {% block footer %}
+    <footer class="dc-footer">
+      <div class="container d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
+        <div>
+          <strong class="text-dark">DevCursos</strong> · Plataforma de formación tecnológica
         </div>
+        <div class="dc-mono" style="font-size: 0.78rem;">
+          Horarios validados · Aula virtual en vivo
+        </div>
+      </div>
     </footer>
+  {% endblock %}
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        (function () {
-            const bar = document.getElementById("dcReadProgress");
-            if (!bar) return;
-            const updateProgress = () => {
-                const scrollTop = window.scrollY || document.documentElement.scrollTop;
-                const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-                const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
-                bar.style.width = pct + "%";
-            };
-            window.addEventListener("scroll", updateProgress, { passive: true });
-            updateProgress();
-        })();
-    </script>
-    {% block extra_js %}{% endblock %}
+  <!-- FLOATING GLASS DOCK MÓVIL (solo autenticados) -->
+  {% if user.is_authenticated %}
+    <nav class="dc-mobile-dock" aria-label="Navegación móvil">
+      <a href="{% url 'inicio' %}"
+         class="dc-dock-item {% if request.resolver_match.url_name == 'inicio' %}is-active{% endif %}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span>Cursos</span>
+      </a>
+      <a href="{% url 'inicio' %}#catalogo" class="dc-dock-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+        <span>Catálogo</span>
+      </a>
+      {% if user.is_staff or user.profesor %}
+        <a href="{% url 'panel_profesor' %}"
+           class="dc-dock-item {% if 'profesor' in request.path %}is-active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          <span>Docente</span>
+        </a>
+      {% endif %}
+      <a href="{% url 'perfil' %}"
+         class="dc-dock-item {% if request.resolver_match.url_name == 'perfil' %}is-active{% endif %}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>Perfil</span>
+      </a>
+    </nav>
+  {% endif %}
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Utilidades globales de DevCursos -->
+  <script>
+    (function () {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* 1. Toggle centralizado de contraseñas (.dc-pw-toggle) */
+      const EYE_OPEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+      const EYE_OFF  = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
+
+      document.querySelectorAll('.dc-pw-toggle').forEach((btn) => {
+        btn.innerHTML = EYE_OPEN;
+        btn.addEventListener('click', () => {
+          const wrap = btn.closest('.dc-pw-wrap');
+          const input = wrap ? wrap.querySelector('input') : null;
+          if (!input) return;
+          const showing = input.type === 'text';
+          input.type = showing ? 'password' : 'text';
+          btn.innerHTML = showing ? EYE_OPEN : EYE_OFF;
+          btn.setAttribute('aria-pressed', String(!showing));
+          btn.setAttribute('aria-label', showing ? 'Mostrar contraseña' : 'Ocultar contraseña');
+        });
+      });
+
+      /* 2. Animación de entrada escalonada (.dc-reveal) */
+      const revealItems = document.querySelectorAll('.dc-reveal');
+      if (reducedMotion || !('IntersectionObserver' in window)) {
+        revealItems.forEach((el) => el.classList.add('is-visible'));
+      } else {
+        const io = new IntersectionObserver((entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+        revealItems.forEach((el) => io.observe(el));
+      }
+
+      /* 3. Efecto Spotlight sutil en escritorio */
+      if (!reducedMotion && window.matchMedia('(pointer: fine)').matches) {
+        document.querySelectorAll('.dc-spotlight').forEach((card) => {
+          card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+            card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+          });
+        });
+      }
+
+      /* 4. Cierre automático y manual de Toasts */
+      document.querySelectorAll('.dc-toast').forEach((toast) => {
+        const dismiss = () => {
+          toast.classList.add('is-hiding');
+          setTimeout(() => toast.remove(), 260);
+        };
+        const closeBtn = toast.querySelector('.dc-toast-close');
+        if (closeBtn) closeBtn.addEventListener('click', dismiss);
+        setTimeout(dismiss, 5500);
+      });
+    })();
+  </script>
+
+  {% block extra_js %}{% endblock %}
 </body>
 </html>
