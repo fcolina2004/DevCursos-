@@ -184,11 +184,6 @@
   /* =========================================================
      UTILIDADES DE ESTADO Y TEXTOS REUTILIZABLES
   ========================================================= */
-  .dc-section-lazy {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 480px;
-  }
-
   .dc-status-live {
     background: rgba(16, 185, 129, 0.18);
     color: #34D399;
@@ -217,6 +212,21 @@
 
   .dc-enrolled-pill {
     background: rgba(79, 70, 229, 0.86);
+  }
+
+  .dc-card-enter {
+    animation: dcCardFadeUp 0.38s var(--dc-ease, ease) both;
+  }
+
+  @keyframes dcCardFadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   /* =========================================================
@@ -292,7 +302,6 @@
     flex-direction: column;
     overflow: hidden;
     border-radius: 20px;
-    contain: layout style;
   }
 
   .dc-course-media {
@@ -308,7 +317,7 @@
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 0.45s var(--dc-ease);
+    transition: transform 0.5s var(--dc-ease);
   }
 
   .dc-course-card:hover .dc-course-media img {
@@ -352,7 +361,9 @@
     gap: 0.4rem;
     padding: 0.34rem 0.75rem;
     border-radius: var(--dc-radius-pill);
-    background: rgba(11, 11, 15, 0.8);
+    background: rgba(11, 11, 15, 0.76);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.16);
     color: #FFFFFF;
     font-size: 0.74rem;
@@ -548,7 +559,7 @@
   }
 
   /* =========================================================
-     MODAL AULA VIRTUAL (VIDEO MODERADO Y CENTRADO)
+     MODAL AULA VIRTUAL (VIDEO MODERADO Y BLOQUES ALINEADOS)
   ========================================================= */
   .dc-aula-modal .modal-content {
     border: 1px solid var(--dc-border);
@@ -585,7 +596,7 @@
     background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 100%);
     border: 1px solid rgba(79, 70, 229, 0.18);
     border-radius: 16px;
-    padding: 1rem 1.15rem;
+    padding: 1rem 1.1rem;
   }
 
   .dc-aviso-box {
@@ -620,6 +631,13 @@
     background: var(--dc-canvas);
   }
 
+  .dc-video-box {
+    border: 1px solid var(--dc-border);
+    border-radius: 14px;
+    padding: 1rem 1.1rem 1.15rem;
+    background: #FFFFFF;
+  }
+
   .dc-yt-wrapper {
     width: 100%;
     max-width: 680px;
@@ -647,72 +665,149 @@
   }
 
   /* =========================================================
-     NOTIFICACIONES FLOTANTES (SIN RECARGAR LA PÁGINA)
+     MODAL DE CONFIRMACIÓN PROPIO (SIN WINDOW.CONFIRM)
   ========================================================= */
-  .dc-toast-stack {
+  .dc-confirm-modal .modal-content {
+    border: 1px solid var(--dc-border);
+    border-radius: 22px;
+    box-shadow: var(--dc-shadow-lg);
+    overflow: hidden;
+  }
+
+  .dc-confirm-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--dc-danger-soft, #FEF2F2);
+    color: var(--dc-danger-ink, #DC2626);
+    margin-bottom: 0.85rem;
+  }
+
+  .dc-btn-danger {
+    background: #DC2626;
+    color: #FFFFFF;
+    border: 1px solid #DC2626;
+  }
+
+  .dc-btn-danger:hover,
+  .dc-btn-danger:focus-visible {
+    background: #B91C1C;
+    border-color: #B91C1C;
+    color: #FFFFFF;
+  }
+
+  /* =========================================================
+     MENSAJES CENTRADOS (ESTÉTICA DEVCURSOS / PANEL PROFESOR)
+  ========================================================= */
+  .dc-flash-stack {
     position: fixed;
-    right: 1.25rem;
-    bottom: 1.25rem;
+    top: 5.2rem;
+    left: 50%;
+    transform: translateX(-50%);
     z-index: 1090;
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
-    width: min(380px, calc(100vw - 2rem));
+    align-items: center;
+    gap: 0.6rem;
+    width: min(560px, calc(100vw - 2rem));
     pointer-events: none;
   }
 
-  .dc-toast {
+  .dc-flash-alert {
     pointer-events: auto;
+    width: 100%;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.85rem 1rem;
-    border-radius: 14px;
-    background: #111118;
-    color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-left: 4px solid #6366F1;
-    box-shadow: 0 14px 32px rgba(11, 11, 15, 0.28);
-    font-size: 0.87rem;
+    padding: 0.82rem 1.05rem;
+    border-radius: 16px;
+    background: var(--dc-surface, #FFFFFF);
+    color: var(--dc-ink, #111827);
+    border: 1px solid var(--dc-border, #E5E7EB);
+    box-shadow: var(--dc-shadow-lg, 0 14px 32px rgba(15, 23, 42, 0.14));
+    font-size: 0.9rem;
+    font-weight: 500;
     line-height: 1.45;
-    animation: dcToastIn 0.22s ease forwards;
+    animation: dcFlashIn 0.24s ease forwards;
   }
 
-  .dc-toast.is-success { border-left-color: #10B981; }
-  .dc-toast.is-error   { border-left-color: #EF4444; }
-  .dc-toast.is-warning { border-left-color: #F59E0B; }
+  .dc-flash-alert.is-success {
+    background: #ECFDF5;
+    border-color: #A7F3D0;
+    color: #065F46;
+  }
 
-  .dc-toast.is-leaving {
+  .dc-flash-alert.is-error {
+    background: #FEF2F2;
+    border-color: #FECACA;
+    color: #991B1B;
+  }
+
+  .dc-flash-alert.is-warning {
+    background: #FFFBEB;
+    border-color: #FDE68A;
+    color: #92400E;
+  }
+
+  .dc-flash-alert.is-info {
+    background: #EEF2FF;
+    border-color: #C7D2FE;
+    color: #3730A3;
+  }
+
+  .dc-flash-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    flex: 1;
+    text-align: center;
+  }
+
+  .dc-flash-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .dc-flash-close {
+    border: none;
+    background: transparent;
+    color: currentColor;
+    opacity: 0.6;
+    cursor: pointer;
+    padding: 0.15rem;
+    line-height: 1;
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .dc-flash-close:hover {
+    opacity: 1;
+  }
+
+  .dc-flash-alert.is-leaving {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(-8px);
     transition: opacity 0.2s ease, transform 0.2s ease;
   }
 
-  .dc-toast-close {
-    border: none;
-    background: transparent;
-    color: rgba(255, 255, 255, 0.62);
-    cursor: pointer;
-    padding: 0;
-    line-height: 1;
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-
-  .dc-toast-close:hover {
-    color: #FFFFFF;
-  }
-
-  @keyframes dcToastIn {
-    from { opacity: 0; transform: translateY(10px); }
+  @keyframes dcFlashIn {
+    from { opacity: 0; transform: translateY(-10px); }
     to   { opacity: 1; transform: translateY(0); }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .dc-course-media img,
     .dc-carousel-dot,
-    .dc-toast {
+    .dc-flash-alert,
+    .dc-card-enter {
       transition: none !important;
       animation: none !important;
     }
@@ -855,9 +950,9 @@
   </section>
 
   <!-- CARRUSEL DE CURSOS DISPONIBLES -->
-  <section id="catalogo" class="dc-carousel-section dc-section-lazy">
+  <section id="catalogo" class="dc-carousel-section">
     <div class="container">
-      <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+      <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 dc-reveal" style="--dc-delay: 40ms;">
         <div>
           <span class="dc-pill dc-pill-indigo mb-2">Tecnología · Cursos activos</span>
           <h2 class="fw-bold mb-1" style="font-size: clamp(1.6rem, 2.6vw, 2.15rem); letter-spacing: -0.03em;">
@@ -879,7 +974,7 @@
       </div>
 
       {% if cursos %}
-        <div class="dc-carousel-viewport">
+        <div class="dc-carousel-viewport dc-reveal" style="--dc-delay: 110ms;">
           <div class="dc-carousel-track" id="dcTechCarousel" tabindex="0" aria-label="Carrusel de cursos de tecnología">
             {% for curso in cursos %}
               {% with total_horarios=curso.horarios.all|length %}
@@ -919,7 +1014,7 @@
           <div class="dc-carousel-dots" id="dcCarouselDots" aria-label="Indicadores del carrusel"></div>
         </div>
       {% else %}
-        <div class="dc-surface-card p-5 text-center mt-4">
+        <div class="dc-surface-card p-5 text-center mt-4 dc-reveal" style="--dc-delay: 110ms;">
           <p class="mb-0" style="color: var(--dc-muted);">Aún no hay cursos publicados en la plataforma.</p>
         </div>
       {% endif %}
@@ -1016,7 +1111,8 @@
                                   class="m-0"
                                   data-dc-async="true"
                                   data-action-type="cancelar"
-                                  data-confirm="¿Seguro que deseas retirar este horario de {{ curso.nombre }}?">
+                                  data-curso-nombre="{{ curso.nombre }}"
+                                  data-horario-texto="{% if ins.horario_elegido %}{{ ins.horario_elegido.get_dia_display }} · {{ ins.horario_elegido.hora_inicio|time:'H:i' }}–{{ ins.horario_elegido.hora_fin|time:'H:i' }}{% else %}Turno general{% endif %}">
                               {% csrf_token %}
                               <input type="hidden" name="accion" value="cancelar">
                               <input type="hidden" name="inscripcion_id" value="{{ ins.id }}">
@@ -1060,7 +1156,7 @@
   </section>
 
   <!-- CATÁLOGO COMPLETO PARA INSCRIPCIÓN -->
-  <section id="catalogo" class="pb-5 dc-section-lazy">
+  <section id="catalogo" class="pb-5">
     <div class="container">
       <div class="dc-catalog-toolbar">
         <div>
@@ -1121,7 +1217,11 @@
 
                 <div class="mt-auto pt-2">
                   {% if curso.horarios.all %}
-                    <form method="post" action="{% url 'inicio' %}" data-dc-async="true" data-action-type="inscribir">
+                    <form method="post"
+                          action="{% url 'inicio' %}"
+                          data-dc-async="true"
+                          data-action-type="inscribir"
+                          data-curso-nombre="{{ curso.nombre }}">
                       {% csrf_token %}
                       <label for="horario-{{ curso.id }}" class="dc-field-label" style="font-size: 0.78rem; color: var(--dc-muted);">
                         Selecciona un horario
@@ -1267,10 +1367,12 @@
                     </a>
                   </div>
 
-                  <div class="js-aula-video-wrap {% if not curso.video_youtube %}d-none{% endif %}">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
+                  <div class="dc-video-box js-aula-video-wrap {% if not curso.video_youtube %}d-none{% endif %}">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                      <span class="dc-icon-circle dc-icon-circle--sm" style="background: var(--dc-canvas); border: 1px solid var(--dc-border);">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                      </span>
                       <h6 class="fw-bold mb-0" style="font-size: 0.94rem;">Clases grabadas</h6>
-                      <span class="dc-mono" style="font-size: 0.74rem; color: var(--dc-muted);">Video 16:9</span>
                     </div>
                     <div class="dc-yt-wrapper">
                       <div class="dc-yt-stage js-aula-video-stage" data-raw-video="{{ curso.video_youtube|default:'' }}"></div>
@@ -1289,7 +1391,27 @@
     {% endfor %}
   </div>
 
-  <div class="dc-toast-stack" id="dcToastStack" aria-live="polite" aria-atomic="true"></div>
+  <!-- MODAL DE CONFIRMACIÓN PARA RETIRAR HORARIO -->
+  <div class="modal fade dc-confirm-modal" id="dcConfirmCancelModal" tabindex="-1" aria-labelledby="dcConfirmCancelTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 430px;">
+      <div class="modal-content">
+        <div class="modal-body text-center p-4">
+          <span class="dc-confirm-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          </span>
+          <h5 class="fw-bold mb-2" id="dcConfirmCancelTitle">¿Desinscribirte de este curso?</h5>
+          <p class="mb-0" id="dcConfirmCancelBody" style="font-size: 0.9rem; color: var(--dc-ink-secondary); line-height: 1.55;"></p>
+        </div>
+        <div class="modal-footer border-top justify-content-center gap-2 py-3" style="background: var(--dc-canvas);">
+          <button type="button" class="dc-btn dc-btn-outline dc-btn-sm" data-bs-dismiss="modal">Mantener curso</button>
+          <button type="button" class="dc-btn dc-btn-danger dc-btn-sm" id="dcConfirmCancelOk">Sí, desinscribirme</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MENSAJES CENTRADOS -->
+  <div class="dc-flash-stack" id="dcFlashStack" aria-live="polite" aria-atomic="true"></div>
 {% endif %}
 
 {% endblock %}
@@ -1298,7 +1420,7 @@
 <script>
   (function () {
     /* =========================================================
-       1. CARRUSEL (Opción B: auto solo en PC al entrar en vista)
+       1. CARRUSEL (auto solo en PC al entrar en vista)
     ========================================================= */
     const track = document.getElementById('dcTechCarousel');
     if (track) {
@@ -1442,7 +1564,6 @@
         isVisible = true;
       }
 
-      /* Recalcula solo cuando cambia el ancho del carrusel */
       let lastWidth = Math.round(track.clientWidth);
       if ('ResizeObserver' in window) {
         new ResizeObserver(() => {
@@ -1500,23 +1621,44 @@
     }
 
     /* =========================================================
-       3. NOTIFICACIONES FLOTANTES
+       3. MENSAJES CENTRADOS (ESTÉTICA DEVCURSOS)
     ========================================================= */
-    const toastStack = document.getElementById('dcToastStack');
-    const showToast = (message, tone = 'info') => {
-      if (!toastStack || !message) return;
+    const flashStack = document.getElementById('dcFlashStack');
+    const flashIcons = {
+      success: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
+      error: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>',
+      warning: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+      info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>',
+    };
+
+    const showFlash = (message, tone = 'info') => {
+      if (!flashStack || !message) return;
+
+      /* Evita acumular más de 2 avisos centrados al mismo tiempo */
+      while (flashStack.children.length >= 2) {
+        flashStack.firstElementChild?.remove();
+      }
+
       const el = document.createElement('div');
-      el.className = 'dc-toast is-' + tone;
+      el.className = 'dc-flash-alert is-' + tone;
       el.setAttribute('role', 'status');
+
+      const main = document.createElement('div');
+      main.className = 'dc-flash-main';
+
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'dc-flash-icon';
+      iconWrap.setAttribute('aria-hidden', 'true');
+      iconWrap.innerHTML = flashIcons[tone] || flashIcons.info;
 
       const textSpan = document.createElement('span');
       textSpan.textContent = message;
 
       const closeBtn = document.createElement('button');
       closeBtn.type = 'button';
-      closeBtn.className = 'dc-toast-close';
-      closeBtn.setAttribute('aria-label', 'Cerrar notificación');
-      closeBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+      closeBtn.className = 'dc-flash-close';
+      closeBtn.setAttribute('aria-label', 'Cerrar mensaje');
+      closeBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
 
       const dismiss = () => {
         if (!el.isConnected) return;
@@ -1525,8 +1667,9 @@
       };
 
       closeBtn.addEventListener('click', dismiss);
-      el.append(textSpan, closeBtn);
-      toastStack.appendChild(el);
+      main.append(iconWrap, textSpan);
+      el.append(main, closeBtn);
+      flashStack.appendChild(el);
       setTimeout(dismiss, 4500);
     };
 
@@ -1539,7 +1682,44 @@
     };
 
     /* =========================================================
-       4. AULA VIRTUAL (DELEGADO + ABORTCONTROLLER + DIFF DOM)
+       4. MODAL DE CONFIRMACIÓN PROPIO
+    ========================================================= */
+    const confirmModalEl = document.getElementById('dcConfirmCancelModal');
+    const confirmBodyEl = document.getElementById('dcConfirmCancelBody');
+    const confirmOkBtn = document.getElementById('dcConfirmCancelOk');
+
+    const askCancelConfirmation = (cursoNombre, horarioTexto) => new Promise((resolve) => {
+      if (!confirmModalEl || !window.bootstrap?.Modal) {
+        resolve(true);
+        return;
+      }
+
+      let confirmed = false;
+      const modal = window.bootstrap.Modal.getOrCreateInstance(confirmModalEl);
+
+      if (confirmBodyEl) {
+        confirmBodyEl.textContent = horarioTexto
+          ? `¿Deseas desinscribirte del curso «${cursoNombre}» (${horarioTexto})? Tu cupo quedará disponible de inmediato.`
+          : `¿Deseas desinscribirte del curso «${cursoNombre}»? Tu cupo quedará disponible de inmediato.`;
+      }
+
+      const handleConfirm = () => {
+        confirmed = true;
+        modal.hide();
+      };
+
+      const handleHidden = () => {
+        confirmOkBtn?.removeEventListener('click', handleConfirm);
+        resolve(confirmed);
+      };
+
+      confirmOkBtn?.addEventListener('click', handleConfirm, { once: true });
+      confirmModalEl.addEventListener('hidden.bs.modal', handleHidden, { once: true });
+      modal.show();
+    });
+
+    /* =========================================================
+       5. AULA VIRTUAL (DELEGADO + ABORTCONTROLLER + DIFF DOM)
     ========================================================= */
     const getCsrf = () => {
       const m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
@@ -1552,7 +1732,7 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
 
-    const activeSessions = new Map(); // cursoId -> { timer, controller, salirUrl }
+    const activeSessions = new Map();
     const modalsContainer = document.getElementById('dcAulaModalsContainer');
 
     const sendSalir = (url) => {
@@ -1744,7 +1924,7 @@
     });
 
     /* =========================================================
-       5. INSCRIPCIÓN Y RETIRO SIN RECARGAR (PATCH SELECTIVO)
+       6. INSCRIPCIÓN Y RETIRO SIN RECARGAR (PATCH SELECTIVO)
     ========================================================= */
     document.addEventListener('submit', async (event) => {
       const form = event.target.closest('form[data-dc-async="true"]');
@@ -1752,12 +1932,18 @@
 
       event.preventDefault();
 
-      if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) return;
+      const isCancel = form.dataset.actionType === 'cancelar';
+      const cursoNombre = form.dataset.cursoNombre || 'este curso';
+      const horarioTexto = form.dataset.horarioTexto || '';
+
+      if (isCancel) {
+        const accepted = await askCancelConfirmation(cursoNombre, horarioTexto);
+        if (!accepted) return;
+      }
 
       form.dataset.busy = '1';
       const submitBtn = form.querySelector('button[type="submit"]');
       const originalHtml = submitBtn ? submitBtn.innerHTML : '';
-      const isCancel = form.dataset.actionType === 'cancelar';
 
       if (submitBtn) {
         submitBtn.disabled = true;
@@ -1790,14 +1976,17 @@
         const curBadge = document.getElementById('dcActiveCoursesBadge');
         if (curBadge && newBadge) curBadge.textContent = newBadge.textContent.trim();
 
-        /* 2. Sección "Mis cursos inscritos" */
+        /* 2. Sección "Mis cursos inscritos" con entrada suave */
         const curEnrolled = document.getElementById('dcEnrolledContainer');
         if (curEnrolled) {
           curEnrolled.innerHTML = newEnrolled.innerHTML;
-          curEnrolled.querySelectorAll('.dc-reveal').forEach((el) => el.classList.remove('dc-reveal'));
+          curEnrolled.querySelectorAll('.dc-reveal').forEach((el) => {
+            el.classList.remove('dc-reveal');
+            el.classList.add('dc-card-enter');
+          });
         }
 
-        /* 3. Catálogo: solo reemplaza las tarjetas cuyo estado cambió */
+        /* 3. Catálogo: solo actualiza las tarjetas cuyo estado cambió */
         const curCatalog = document.getElementById('dcCatalogGrid');
         if (curCatalog) {
           const curCards = Array.from(curCatalog.querySelectorAll('.dc-catalog-item[data-curso-id]'));
@@ -1820,7 +2009,10 @@
             });
           } else {
             curCatalog.innerHTML = newCatalog.innerHTML;
-            curCatalog.querySelectorAll('.dc-reveal').forEach((el) => el.classList.remove('dc-reveal'));
+            curCatalog.querySelectorAll('.dc-reveal').forEach((el) => {
+              el.classList.remove('dc-reveal');
+              el.classList.add('dc-card-enter');
+            });
           }
         }
 
@@ -1847,24 +2039,30 @@
 
         applyCatalogFilters();
 
-        /* 5. Mensajes de Django en notificación flotante */
+        /* 5. Mensajes centrados: conserva errores/advertencias de Django y mejora los éxitos */
         const alerts = Array.from(doc.querySelectorAll('.alert, [data-dc-message], .dc-flash'));
-        let shownAny = false;
+        const issueMessages = [];
+
         for (const node of alerts) {
-          const clone = node.cloneNode(true);
-          clone.querySelectorAll('button, .btn-close').forEach((b) => b.remove());
-          const msg = clone.textContent.replace(/\s+/g, ' ').trim();
-          if (msg) {
-            showToast(msg, detectTone(node));
-            shownAny = true;
+          const tone = detectTone(node);
+          if (tone === 'error' || tone === 'warning') {
+            const clone = node.cloneNode(true);
+            clone.querySelectorAll('button, .btn-close').forEach((b) => b.remove());
+            const msg = clone.textContent.replace(/\s+/g, ' ').trim();
+            if (msg) issueMessages.push({ msg, tone });
           }
         }
 
-        if (!shownAny) {
-          showToast(isCancel ? 'Horario retirado correctamente.' : 'Operación completada.', 'success');
+        if (issueMessages.length) {
+          issueMessages.forEach(({ msg, tone }) => showFlash(msg, tone));
+        } else {
+          const successMsg = isCancel
+            ? `Te has desinscrito del curso «${cursoNombre}».`
+            : `Te has inscrito en el curso «${cursoNombre}».`;
+          showFlash(successMsg, 'success');
         }
       } catch {
-        showToast('No se pudo completar la acción. Inténtalo nuevamente.', 'error');
+        showFlash('No se pudo completar la acción. Inténtalo nuevamente.', 'error');
       } finally {
         delete form.dataset.busy;
         if (submitBtn && submitBtn.isConnected) {
