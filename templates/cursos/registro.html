@@ -9,16 +9,6 @@
     min-height: calc(100vh - var(--dc-nav-h));
   }
 
-  .dc-accent-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #818CF8;
-    box-shadow: 0 0 10px rgba(129, 140, 248, 0.7);
-    display: inline-block;
-    flex-shrink: 0;
-  }
-
   .dc-reg-visual {
     position: relative;
     overflow: hidden;
@@ -28,7 +18,7 @@
     padding: clamp(2.5rem, 5vw, 4.5rem);
   }
 
-  /* Evita cualquier punto flotante o duplicado sobre el badge */
+  /* Evita puntos flotantes de los aros y centra el punto del badge */
   .dc-reg-visual .dc-orbit-ring {
     z-index: 0;
     pointer-events: none;
@@ -40,6 +30,25 @@
   .dc-reg-visual .dc-pill-dark::after {
     content: none !important;
     display: none !important;
+  }
+
+  .dc-reg-visual .dc-pill-dark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    line-height: 1;
+    padding: 0.46rem 0.92rem 0.46rem 0.74rem;
+  }
+
+  .dc-accent-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #818CF8;
+    box-shadow: 0 0 10px rgba(129, 140, 248, 0.7);
+    display: block;
+    flex-shrink: 0;
+    margin: 0;
   }
 
   .dc-reg-visual-inner {
@@ -231,7 +240,7 @@
     <div class="dc-reg-visual-inner">
       <span class="dc-pill dc-pill-dark">
         <span class="dc-accent-dot" aria-hidden="true"></span>
-        Registro gratuito
+        <span>Registro gratuito</span>
       </span>
 
       <h1>Crea tu cuenta de estudiante en minutos.</h1>
