@@ -9,16 +9,6 @@
     min-height: calc(100vh - var(--dc-nav-h));
   }
 
-  .dc-accent-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #818CF8;
-    box-shadow: 0 0 10px rgba(129, 140, 248, 0.7);
-    display: inline-block;
-    flex-shrink: 0;
-  }
-
   .dc-auth-visual {
     position: relative;
     overflow: hidden;
@@ -28,7 +18,7 @@
     padding: clamp(2.5rem, 5vw, 4.5rem);
   }
 
-  /* Evita cualquier punto flotante o duplicado sobre el badge */
+  /* Evita puntos flotantes de los aros y centra el punto del badge */
   .dc-auth-visual .dc-orbit-ring {
     z-index: 0;
     pointer-events: none;
@@ -40,6 +30,25 @@
   .dc-auth-visual .dc-pill-dark::after {
     content: none !important;
     display: none !important;
+  }
+
+  .dc-auth-visual .dc-pill-dark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    line-height: 1;
+    padding: 0.46rem 0.92rem 0.46rem 0.74rem;
+  }
+
+  .dc-accent-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #818CF8;
+    box-shadow: 0 0 10px rgba(129, 140, 248, 0.7);
+    display: block;
+    flex-shrink: 0;
+    margin: 0;
   }
 
   .dc-auth-visual-inner {
@@ -68,6 +77,17 @@
 
   .dc-auth-preview {
     padding: 1.25rem 1.35rem;
+  }
+
+  .dc-auth-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    line-height: 1;
+    background: rgba(16, 185, 129, 0.16);
+    color: #34D399;
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    font-size: 0.72rem;
   }
 
   /* Avatares apilados en la tarjeta oscura (PC) */
@@ -167,7 +187,7 @@
     <div class="dc-auth-visual-inner">
       <span class="dc-pill dc-pill-dark">
         <span class="dc-accent-dot" aria-hidden="true"></span>
-        Bienvenido de vuelta
+        <span>Bienvenido de vuelta</span>
       </span>
 
       <h1 class="dc-auth-headline">
@@ -181,8 +201,8 @@
       <div class="dc-glass-card dc-auth-preview">
         <div class="d-flex align-items-center justify-content-between mb-2">
           <span class="fw-semibold text-white" style="font-size: 0.88rem;">Aula Virtual Sincronizada</span>
-          <span class="dc-pill" style="background: rgba(16, 185, 129, 0.16); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.28); font-size: 0.72rem;">
-            <span class="dc-live-dot"></span> En vivo
+          <span class="dc-pill dc-auth-live-pill">
+            <span class="dc-live-dot"></span><span>En vivo</span>
           </span>
         </div>
 
