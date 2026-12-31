@@ -9,14 +9,42 @@
     min-height: calc(100vh - var(--dc-nav-h));
   }
 
+  .dc-accent-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #818CF8;
+    box-shadow: 0 0 10px rgba(129, 140, 248, 0.7);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
   .dc-auth-visual {
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: center;
     padding: clamp(2.5rem, 5vw, 4.5rem);
   }
 
+  /* Evita cualquier punto flotante o duplicado sobre el badge */
+  .dc-auth-visual .dc-orbit-ring {
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .dc-auth-visual .dc-orbit-ring::before,
+  .dc-auth-visual .dc-orbit-ring::after,
+  .dc-auth-visual .dc-pill-dark::before,
+  .dc-auth-visual .dc-pill-dark::after {
+    content: none !important;
+    display: none !important;
+  }
+
   .dc-auth-visual-inner {
+    position: relative;
+    z-index: 2;
     max-width: 470px;
     margin: 0 auto;
     width: 100%;
@@ -39,7 +67,32 @@
   }
 
   .dc-auth-preview {
-    padding: 1.2rem 1.3rem;
+    padding: 1.25rem 1.35rem;
+  }
+
+  /* Avatares apilados en la tarjeta oscura (PC) */
+  .dc-avatar-stack {
+    display: flex;
+    align-items: center;
+  }
+
+  .dc-avatar-stack-item {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid #161622;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-left: -9px;
+    flex-shrink: 0;
+  }
+
+  .dc-avatar-stack-item:first-child {
+    margin-left: 0;
   }
 
   .dc-auth-form-panel {
@@ -71,6 +124,7 @@
     margin-top: 0.3rem;
   }
 
+  /* Adaptación únicamente para teléfono / tablet */
   @media (max-width: 991.98px) {
     .dc-auth-split {
       grid-template-columns: 1fr;
@@ -105,15 +159,15 @@
 
 {% block content %}
 <section class="dc-auth-split">
-  <!-- Panel izquierdo oscuro -->
+  <!-- Panel izquierdo oscuro (PC completo) -->
   <div class="dc-auth-visual dc-orbit-bg">
     <span class="dc-orbit-ring" style="width: 380px; height: 380px; top: -90px; right: -80px;"></span>
     <span class="dc-orbit-ring" style="width: 240px; height: 240px; bottom: -70px; left: -60px;"></span>
 
     <div class="dc-auth-visual-inner">
       <span class="dc-pill dc-pill-dark">
-        <span class="dc-live-dot" style="background: #818CF8;"></span>
-        Acceso a plataforma
+        <span class="dc-accent-dot" aria-hidden="true"></span>
+        Bienvenido de vuelta
       </span>
 
       <h1 class="dc-auth-headline">
@@ -121,18 +175,31 @@
       </h1>
 
       <p class="dc-auth-sub">
-        Ingresa con tu cuenta para gestionar tus materias, conectarte al aula virtual en vivo y consultar los avisos de tus profesores.
+        Ingresa con tu cuenta para ver tus cursos activos, entrar al aula virtual y acceder al material grabado.
       </p>
 
       <div class="dc-glass-card dc-auth-preview">
         <div class="d-flex align-items-center justify-content-between mb-2">
           <span class="fw-semibold text-white" style="font-size: 0.88rem;">Aula Virtual Sincronizada</span>
           <span class="dc-pill" style="background: rgba(16, 185, 129, 0.16); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.28); font-size: 0.72rem;">
-            <span class="dc-live-dot"></span> Activa
+            <span class="dc-live-dot"></span> En vivo
           </span>
         </div>
+
         <div style="font-size: 0.82rem; color: rgba(255, 255, 255, 0.68); line-height: 1.55;">
-          Acceso directo a salas de Google Meet, guías bibliográficas y grabaciones organizadas por materia.
+          Acceso directo a salas de Google Meet, guías de estudio y grabaciones organizadas por curso.
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between gap-2 mt-3 pt-3" style="border-top: 1px solid rgba(255, 255, 255, 0.08);">
+          <div class="dc-avatar-stack" aria-hidden="true">
+            <span class="dc-avatar-stack-item" style="background: linear-gradient(135deg, #4F46E5, #818CF8);">AM</span>
+            <span class="dc-avatar-stack-item" style="background: linear-gradient(135deg, #0EA5E9, #38BDF8);">LR</span>
+            <span class="dc-avatar-stack-item" style="background: linear-gradient(135deg, #10B981, #34D399);">CV</span>
+            <span class="dc-avatar-stack-item" style="background: linear-gradient(135deg, #8B5CF6, #A78BFA);">JP</span>
+          </div>
+          <span style="font-size: 0.76rem; color: rgba(255, 255, 255, 0.64);">
+            Comunidad activa en aulas virtuales
+          </span>
         </div>
       </div>
     </div>
