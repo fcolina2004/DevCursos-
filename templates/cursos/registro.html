@@ -9,14 +9,42 @@
     min-height: calc(100vh - var(--dc-nav-h));
   }
 
+  .dc-accent-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #818CF8;
+    box-shadow: 0 0 10px rgba(129, 140, 248, 0.7);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
   .dc-reg-visual {
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: center;
     padding: clamp(2.5rem, 5vw, 4.5rem);
   }
 
+  /* Evita cualquier punto flotante o duplicado sobre el badge */
+  .dc-reg-visual .dc-orbit-ring {
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .dc-reg-visual .dc-orbit-ring::before,
+  .dc-reg-visual .dc-orbit-ring::after,
+  .dc-reg-visual .dc-pill-dark::before,
+  .dc-reg-visual .dc-pill-dark::after {
+    content: none !important;
+    display: none !important;
+  }
+
   .dc-reg-visual-inner {
+    position: relative;
+    z-index: 2;
     max-width: 450px;
     margin: 0 auto;
     width: 100%;
@@ -62,6 +90,31 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+  }
+
+  /* Avatares apilados en la tarjeta oscura (PC) */
+  .dc-avatar-stack {
+    display: flex;
+    align-items: center;
+  }
+
+  .dc-avatar-stack-item {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid #161622;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-left: -8px;
+    flex-shrink: 0;
+  }
+
+  .dc-avatar-stack-item:first-child {
+    margin-left: 0;
   }
 
   .dc-reg-form-panel {
@@ -131,6 +184,7 @@
     margin-bottom: 1.2rem;
   }
 
+  /* Adaptación únicamente para teléfono / tablet */
   @media (max-width: 991.98px) {
     .dc-reg-split {
       grid-template-columns: 1fr;
@@ -146,13 +200,11 @@
       margin: 0.65rem 0 0 !important;
     }
 
-    /* Oculta párrafo largo y tarjeta de pasos en teléfono */
     .dc-reg-visual p,
     .dc-reg-steps {
       display: none;
     }
 
-    /* Hoja blanca superpuesta sobre la cabecera oscura */
     .dc-reg-form-panel {
       position: relative;
       z-index: 2;
@@ -171,21 +223,21 @@
 
 {% block content %}
 <section class="dc-reg-split">
-  <!-- Panel izquierdo oscuro -->
+  <!-- Panel izquierdo oscuro (PC completo) -->
   <div class="dc-reg-visual dc-orbit-bg">
     <span class="dc-orbit-ring" style="width: 380px; height: 380px; top: -100px; right: -90px;"></span>
     <span class="dc-orbit-ring" style="width: 240px; height: 240px; bottom: -70px; left: -60px;"></span>
 
     <div class="dc-reg-visual-inner">
       <span class="dc-pill dc-pill-dark">
-        <span class="dc-live-dot" style="background: #818CF8;"></span>
+        <span class="dc-accent-dot" aria-hidden="true"></span>
         Registro gratuito
       </span>
 
       <h1>Crea tu cuenta de estudiante en minutos.</h1>
 
       <p>
-        Al registrarte obtendrás tu carnet estudiantil automáticamente para reservar cupos, evitar cruces de horario y acceder a tus aulas virtuales.
+        Crea tu cuenta para inscribirte en los cursos disponibles, elegir tus horarios sin cruces y entrar a cada aula virtual.
       </p>
 
       <div class="dc-glass-card dc-reg-steps">
@@ -194,8 +246,8 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
           </span>
           <div>
-            <div class="fw-semibold text-white" style="font-size: 0.9rem;">Perfil académico inmediato</div>
-            <div style="font-size: 0.8rem; color: rgba(255,255,255,0.62);">Asignación automática de carnet y carrera editable.</div>
+            <div class="fw-semibold text-white" style="font-size: 0.9rem;">Perfil listo al instante</div>
+            <div style="font-size: 0.8rem; color: rgba(255,255,255,0.62);">Personaliza tus datos y guarda tu progreso desde el primer día.</div>
           </div>
         </div>
 
@@ -204,8 +256,8 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><path d="m9 16 2 2 4-4"></path></svg>
           </span>
           <div>
-            <div class="fw-semibold text-white" style="font-size: 0.9rem;">Inscripción sin choques</div>
-            <div style="font-size: 0.8rem; color: rgba(255,255,255,0.62);">Validación en tiempo real de bloques y cupos disponibles.</div>
+            <div class="fw-semibold text-white" style="font-size: 0.9rem;">Horarios a tu medida</div>
+            <div style="font-size: 0.8rem; color: rgba(255,255,255,0.62);">El sistema evita automáticamente que tus cursos se crucen entre sí.</div>
           </div>
         </div>
 
@@ -215,8 +267,20 @@
           </span>
           <div>
             <div class="fw-semibold text-white" style="font-size: 0.9rem;">Aula virtual en vivo</div>
-            <div style="font-size: 0.8rem; color: rgba(255,255,255,0.62);">Google Meet, avisos del profesor y clases grabadas.</div>
+            <div style="font-size: 0.8rem; color: rgba(255,255,255,0.62);">Clases por Google Meet, guías y sesiones grabadas en un solo lugar.</div>
           </div>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between gap-2 pt-3" style="border-top: 1px solid rgba(255, 255, 255, 0.08);">
+          <div class="dc-avatar-stack" aria-hidden="true">
+            <span class="dc-avatar-stack-item" style="background: linear-gradient(135deg, #4F46E5, #818CF8);">AM</span>
+            <span class="dc-avatar-stack-item" style="background: linear-gradient(135deg, #0EA5E9, #38BDF8);">LR</span>
+            <span class="dc-avatar-stack-item" style="background: linear-gradient(135deg, #10B981, #34D399);">CV</span>
+            <span class="dc-avatar-stack-item" style="background: linear-gradient(135deg, #8B5CF6, #A78BFA);">JP</span>
+          </div>
+          <span style="font-size: 0.76rem; color: rgba(255, 255, 255, 0.64);">
+            Acceso inmediato y 100% gratuito
+          </span>
         </div>
       </div>
     </div>
