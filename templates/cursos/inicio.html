@@ -26,27 +26,30 @@
     max-width: 530px;
   }
 
-  .dc-hero-chips {
+  /* Línea de confianza minimalista (Opción 2) */
+  .dc-hero-trust {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    align-items: center;
+    gap: 0.75rem 1.4rem;
     margin-top: 1.75rem;
   }
 
-  .dc-hero-chip {
+  .dc-hero-trust-item {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.36rem 0.85rem;
-    border-radius: var(--dc-radius-pill);
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: rgba(255, 255, 255, 0.78);
-    font-size: 0.78rem;
+    gap: 0.45rem;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.85rem;
     font-weight: 500;
   }
 
-  /* Widget interactivo del Hero (sin fotos de stock) */
+  .dc-hero-trust-item svg {
+    color: var(--dc-lavender);
+    flex-shrink: 0;
+  }
+
+  /* Widget interactivo del Hero */
   .dc-hero-widget {
     padding: 1.35rem;
     max-width: 440px;
@@ -114,7 +117,7 @@
     border: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  /* 3 Tarjetas flotantes rompiendo el borde (Distribución Opción 3, sin numeración) */
+  /* 3 Tarjetas flotantes rompiendo el borde */
   .dc-floating-strip {
     position: relative;
     z-index: 5;
@@ -174,6 +177,7 @@
   }
 
   @media (max-width: 991.98px) {
+    .dc-hero-widget { margin: 0 auto; }
     .dc-carousel-slide { flex: 0 0 calc((100% - 1.25rem) / 2); }
   }
 
@@ -206,7 +210,7 @@
   }
 
   /* =========================================================
-     TARJETAS DE CURSOS (FOTOS EXCLUSIVAS AQUÍ)
+     TARJETAS DE CURSOS
   ========================================================= */
   .dc-course-card {
     width: 100%;
@@ -463,7 +467,6 @@
     background: var(--dc-canvas);
   }
 
-  /* Reproductor YouTube: grande, ancho completo y centrado 16:9 */
   .dc-yt-wrapper {
     width: 100%;
     max-width: 100%;
@@ -528,14 +531,29 @@
             </a>
           </div>
 
-          <div class="dc-hero-chips dc-reveal" style="--dc-delay: 240ms;">
-            <span class="dc-hero-chip dc-mono">{{ cursos|length }} Cursos Técnicos</span>
-            <span class="dc-hero-chip">Cupos en tiempo real</span>
-            <span class="dc-hero-chip">0% Costo</span>
+          <div class="dc-hero-trust dc-reveal" style="--dc-delay: 240ms;">
+            <span class="dc-hero-trust-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span><span class="dc-mono">{{ cursos|length }}</span> {% if cursos|length == 1 %}curso técnico{% else %}cursos técnicos{% endif %}</span>
+            </span>
+            <span class="dc-hero-trust-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Cupos en tiempo real</span>
+            </span>
+            <span class="dc-hero-trust-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>100% gratuito</span>
+            </span>
           </div>
         </div>
 
-        <!-- Widget interactivo de producto (sin fotos de stock) -->
+        <!-- Widget interactivo de producto -->
         <div class="col-lg-5 dc-reveal" style="--dc-delay: 180ms;">
           <div class="dc-glass-card dc-hero-widget">
             <div class="d-flex align-items-center justify-content-between gap-2">
@@ -578,7 +596,7 @@
     </div>
   </section>
 
-  <!-- 3 TARJETAS FLOTANTES (SIN NUMERACIÓN, CON ÍCONOS CIRCULARES) -->
+  <!-- 3 TARJETAS FLOTANTES -->
   <section class="dc-floating-strip">
     <div class="container">
       <div class="row g-3 g-lg-4">
@@ -615,7 +633,7 @@
     </div>
   </section>
 
-  <!-- CARRUSEL DE CURSOS DISPONIBLES (TECNOLOGÍA) -->
+  <!-- CARRUSEL DE CURSOS DISPONIBLES -->
   <section id="catalogo" class="dc-carousel-section">
     <div class="container">
       <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
@@ -629,7 +647,6 @@
           </p>
         </div>
 
-        <!-- Controles circulares del carrusel -->
         <div class="d-flex align-items-center gap-2">
           <button type="button" class="dc-circle-btn" id="dcCarouselPrev" aria-label="Curso anterior">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -718,7 +735,7 @@
     </div>
   </section>
 
-  <!-- MIS CURSOS INSCRITOS (CON FOTOS DE PORTADA Y ESTADO EN VIVO) -->
+  <!-- MIS CURSOS INSCRITOS -->
   <section class="py-5">
     <div class="container">
       <div class="d-flex align-items-center justify-content-between gap-2 mb-4">
@@ -736,7 +753,6 @@
             {% if curso.id in mis_inscripciones_ids %}
               <div class="col-md-6 col-lg-4 dc-reveal">
                 <article class="dc-surface-card dc-spotlight dc-hover-lift dc-course-card h-100">
-                  <!-- Foto del curso en el panel de estudiante -->
                   <div class="dc-course-media">
                     {% if curso.imagen %}
                       <img src="{{ curso.imagen }}" alt="Portada de {{ curso.nombre }}" loading="lazy">
@@ -763,7 +779,6 @@
                       Prof. {{ curso.profesor.nombre }}
                     </div>
 
-                    <!-- Horarios inscritos del alumno con opción de cancelar -->
                     <div class="d-flex flex-column gap-2 mb-3">
                       {% for ins in curso.mis_inscripciones %}
                         <div class="dc-turno-row">
@@ -919,7 +934,7 @@
   </section>
 
   <!-- =========================================================
-       MODALES DE AULA VIRTUAL (SOLO CURSOS INSCRITOS)
+       MODALES DE AULA VIRTUAL
   ========================================================= -->
   {% for curso in cursos %}
     {% if curso.id in mis_inscripciones_ids %}
@@ -951,7 +966,6 @@
             </div>
 
             <div class="modal-body">
-              <!-- Estado: Aula oculta -->
               <div class="dc-aula-oculta text-center py-5 {% if curso.aula_visible %}d-none{% endif %}">
                 <span class="dc-icon-circle mb-3" style="width: 56px; height: 56px;">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
@@ -962,9 +976,7 @@
                 </p>
               </div>
 
-              <!-- Estado: Aula visible -->
               <div class="dc-aula-activa d-flex flex-column gap-4 {% if not curso.aula_visible %}d-none{% endif %}">
-                <!-- Descripción y propósito -->
                 <div class="d-flex flex-column gap-1">
                   <p class="mb-1" style="font-size: 0.94rem; color: var(--dc-ink-secondary);">
                     <strong class="text-dark">Descripción:</strong>
@@ -976,7 +988,6 @@
                   </p>
                 </div>
 
-                <!-- Google Meet -->
                 <div class="dc-meet-banner d-flex flex-wrap align-items-center justify-content-between gap-3 js-aula-meet-wrap {% if not curso.link_meet %}d-none{% endif %}">
                   <div class="d-flex align-items-center gap-3">
                     <span class="dc-icon-circle" style="background: #FFFFFF; box-shadow: var(--dc-shadow-sm);">
@@ -993,7 +1004,6 @@
                   </a>
                 </div>
 
-                <!-- Avisos del profesor en tiempo real -->
                 <div class="dc-aviso-box">
                   <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                     <div class="d-flex align-items-center gap-2">
@@ -1021,7 +1031,6 @@
                   </div>
                 </div>
 
-                <!-- Contenido bibliográfico -->
                 <div class="dc-biblio-box d-flex flex-wrap align-items-center justify-content-between gap-3 js-aula-biblio-wrap {% if not curso.contenido_bibliografico %}d-none{% endif %}">
                   <div class="d-flex align-items-center gap-3">
                     <span class="dc-icon-circle dc-icon-circle--sm" style="background: #FFFFFF; border: 1px solid var(--dc-border);">
@@ -1037,7 +1046,6 @@
                   </a>
                 </div>
 
-                <!-- Clases grabadas: Video YouTube grande, ancho completo y centrado -->
                 <div class="js-aula-video-wrap {% if not curso.video_youtube %}d-none{% endif %}">
                   <div class="d-flex align-items-center justify-content-between mb-2">
                     <h6 class="fw-bold mb-0" style="font-size: 0.96rem;">Clases grabadas</h6>
@@ -1069,9 +1077,7 @@
 {% block extra_js %}
 <script>
   (function () {
-    /* =========================================================
-       1. CARRUSEL DE TECNOLOGÍA (VISITANTE)
-    ========================================================= */
+    /* 1. Carrusel de Tecnología */
     const track = document.getElementById('dcTechCarousel');
     if (track) {
       const prevBtn = document.getElementById('dcCarouselPrev');
@@ -1080,10 +1086,7 @@
       const slides = Array.from(track.querySelectorAll('.dc-carousel-slide'));
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      const stepSize = () => {
-        if (!slides.length) return 340;
-        return slides[0].getBoundingClientRect().width + 20;
-      };
+      const stepSize = () => (!slides.length ? 340 : slides[0].getBoundingClientRect().width + 20);
 
       const renderDots = () => {
         if (!dotsWrap || slides.length <= 1) return;
@@ -1124,7 +1127,6 @@
       nextBtn?.addEventListener('click', () => advance(1));
       track.addEventListener('scroll', syncDots, { passive: true });
 
-      /* Auto-avance suave que pausa al interactuar */
       if (!reducedMotion && slides.length > 1) {
         let timer = setInterval(() => advance(1), 5200);
         const pause = () => { clearInterval(timer); timer = null; };
@@ -1137,9 +1139,7 @@
       }
     }
 
-    /* =========================================================
-       2. BUSCADOR Y FILTRO RÁPIDO DEL CATÁLOGO (ESTUDIANTE)
-    ========================================================= */
+    /* 2. Buscador y filtro del catálogo */
     const searchInput = document.getElementById('dcCatalogSearch');
     const cuposBtn = document.getElementById('dcFilterCupos');
     const catalogItems = Array.from(document.querySelectorAll('.dc-catalog-item'));
@@ -1147,21 +1147,16 @@
 
     if (searchInput && catalogItems.length) {
       let soloCupos = false;
-
       const applyFilters = () => {
         const q = (searchInput.value || '').trim().toLowerCase();
         let visibleCount = 0;
-
         catalogItems.forEach((item) => {
           const haystack = item.dataset.search || '';
           const cupos = parseInt(item.dataset.cupos || '0', 10);
-          const matchText = !q || haystack.includes(q);
-          const matchCupos = !soloCupos || cupos > 0;
-          const show = matchText && matchCupos;
+          const show = (!q || haystack.includes(q)) && (!soloCupos || cupos > 0);
           item.classList.toggle('d-none', !show);
           if (show) visibleCount++;
         });
-
         emptyState?.classList.toggle('d-none', visibleCount > 0);
       };
 
@@ -1174,9 +1169,7 @@
       });
     }
 
-    /* =========================================================
-       3. LATIDO EN VIVO DEL AULA VIRTUAL (CADA 8 SEGUNDOS)
-    ========================================================= */
+    /* 3. Latido en vivo del Aula Virtual */
     const getCsrf = () => {
       const m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
       return m ? decodeURIComponent(m[1]) : '';
@@ -1241,7 +1234,6 @@
               statusPill.style.borderColor = 'rgba(16,185,129,0.3)';
             }
 
-            /* Contenido dinámico */
             const c = data.contenido || {};
             const descEl = modalEl.querySelector('.js-aula-descripcion');
             if (descEl && typeof c.descripcion === 'string') descEl.textContent = c.descripcion;
@@ -1267,7 +1259,6 @@
               if (c.contenido_bibliografico) biblioLink.href = c.contenido_bibliografico;
             }
 
-            /* Video YouTube: solo actualiza si cambió el iframe para no cortar la reproducción */
             const vidWrap = modalEl.querySelector('.js-aula-video-wrap');
             const vidStage = modalEl.querySelector('.js-aula-video-stage');
             if (vidWrap && vidStage) {
@@ -1279,7 +1270,6 @@
               }
             }
 
-            /* Avisos en tiempo real */
             const avisosBox = modalEl.querySelector('.js-aula-avisos');
             if (avisosBox && Array.isArray(data.avisos)) {
               if (!data.avisos.length) {
